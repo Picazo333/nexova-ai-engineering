@@ -15,6 +15,7 @@ POST http://127.0.0.1:8000/auth/login
 HTTP 200
 response headers: {"content-type": "application/json"}
 {"access_token":"<REDACTED_EXPIRED_DEV_JWT>","token_type":"bearer","expires_in":1800,"user_uuid":"7bd308f8-2fc2-4476-b8ce-747e2e62f949"}
+{"access_token":"<JWT redactado: caducado, emitido en la corrida de 017>","token_type":"bearer","expires_in":1800,"user_uuid":"7bd308f8-2fc2-4476-b8ce-747e2e62f949"}
 
 ===== 200 GET /auth/me =====
 GET http://127.0.0.1:8000/auth/me
