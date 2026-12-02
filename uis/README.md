@@ -33,3 +33,12 @@ The public website stays at the repository root. It is not served by the portal 
 ## Knowledge query
 
 `uis/knowledge-query/` is the internal page where an SDR types a prospect question. The same FastAPI process serves it at `/conocimiento`. It is not the public website and it does not replace the backoffice home.
+## Applications
+
+### `talent-pipeline-tracker`
+
+Internal Next.js app for Nexova Operaciones de Selección. It lists, filters and updates candidates from the public course tracker API.
+
+- Technology: Next.js (App Router), React, TypeScript, Tailwind CSS.
+- Run: `cd uis/talent-pipeline-tracker && npm install && npm run dev`
+- Docs: [`talent-pipeline-tracker/README.md`](./talent-pipeline-tracker/README.md)

@@ -25,3 +25,12 @@ El formulario de sesión de 012 guarda el JWT en `sessionStorage`. No es el guar
 Aplicación Next.js con login, registro, restablecimiento de contraseña, perfil y las vistas internas protegidas. Llama a la misma API con `Authorization: Bearer` y guarda el JWT en `localStorage`. Ver [`portal/README.md`](./portal/README.md).
 
 El sitio público sigue en la raíz del repositorio. No lo sirve el portal y no comprueba token.
+## Aplicaciones
+
+### `talent-pipeline-tracker`
+
+Aplicación interna en Next.js para Operaciones de Selección de Nexova. Lista, filtra y actualiza candidaturas contra la API pública del tracker del curso.
+
+- Tecnología: Next.js (App Router), React, TypeScript, Tailwind CSS.
+- Ejecución: `cd uis/talent-pipeline-tracker && npm install && npm run dev`
+- Documentación: [`talent-pipeline-tracker/README.md`](./talent-pipeline-tracker/README.md)
