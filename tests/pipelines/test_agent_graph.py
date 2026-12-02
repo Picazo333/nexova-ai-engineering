@@ -75,11 +75,11 @@ def test_eval_discount_trace_keeps_the_briefing_approval_fact(tmp_path):
         tmp_path,
     )
     names = [item["node"] for item in result.trace["nodes"]]
-    assert names == ["receive_question", "route_sources", "retrieve_context", "generate_answer"]
+    assert names == ["receive_question", "retrieve_context", "generate_answer"]
     assert names.index("retrieve_context") < names.index("generate_answer")
     handed = seen["generate_context"][0]["text"]
     assert "Marcos" in handed and "22%" in handed
-    assert handed == result.trace["nodes"][2]["output"]["context"][0]["text"]
+    assert handed == result.trace["nodes"][1]["output"]["context"][0]["text"]
     assert result.answer == "STAND_IN_NOT_A_MODEL"
     statuses = [item["status"] for item in result.trace["checkpoints"]]
     assert "received" in statuses
@@ -99,7 +99,7 @@ def test_eval_training_price_trace_keeps_the_briefing_amount(tmp_path):
     names = [item["node"] for item in result.trace["nodes"]]
     assert names.index("retrieve_context") < names.index("generate_answer")
     assert "6,200" in seen["generate_context"][0]["text"]
-    assert result.trace["nodes"][2]["output"]["context"][0]["source_document"] == "pricing-model"
+    assert result.trace["nodes"][1]["output"]["context"][0]["source_document"] == "pricing-model"
 
 
 def test_eval_sla_trace_keeps_the_briefing_escalation(tmp_path):
@@ -116,9 +116,8 @@ def test_eval_sla_trace_keeps_the_briefing_escalation(tmp_path):
         chunk,
         tmp_path,
     )
-    assert [item["node"] for item in result.trace["nodes"]][:3] == [
+    assert [item["node"] for item in result.trace["nodes"]][:2] == [
         "receive_question",
-        "route_sources",
         "retrieve_context",
     ]
     assert "Javier Almeida" in seen["generate_context"][0]["text"]
@@ -152,7 +151,6 @@ def test_eval_empty_context_answers_honestly_without_generation(tmp_path):
     )
     assert [item["node"] for item in result.trace["nodes"]] == [
         "receive_question",
-        "route_sources",
         "retrieve_context",
         "insufficient_context",
     ]
@@ -188,7 +186,6 @@ def test_resume_continues_from_the_retrieve_checkpoint(tmp_path):
     assert paused.status == "paused"
     assert [item["node"] for item in paused.trace["nodes"]] == [
         "receive_question",
-        "route_sources",
         "retrieve_context",
     ]
     continued = resume_agent(compiled, paused.thread_id, trace_dir=tmp_path)
@@ -245,33 +242,65 @@ def test_graph_source_reuses_pipeline_functions():
     assert "def query(" in rag
 
 
-def test_committed_trace_export_shows_a_full_run():
-    document_path = ROOT / "docs" / "langgraph" / "trace-full-run.json"
+def test_committed_trace_export_shows_the_instrumented_run():
     import json
 
+    document_path = ROOT / "docs" / "langgraph" / "trace-full-run.json"
+    instrumented_path = (
+        ROOT
+        / "docs"
+        / "langgraph"
+        / "evidence"
+        / "r25-instrumented"
+        / "trace-full-run.instrumented.json"
+    )
     document = json.loads(document_path.read_text(encoding="utf-8"))
-    assert document["live_generation"] == "live"
-    assert document["live_source"] == "evidence/llm-live/02-api-agent-query.txt"
-    full = next(item for item in document["runs"] if item["run_id"] == "6f2faf5b-3ee5-4f61-973b-7027108e1a6e")
+    instrumented = json.loads(instrumented_path.read_text(encoding="utf-8"))
+    assert document["live_generation"] == "measured"
+    assert document["currency"] == "CURRENT"
+    assert document["evidence"] == "docs/langgraph/evidence/r25-instrumented/trace-instrumented.json"
+    assert "infer" not in document["note"].lower()
+    assert document["embedding_usage"] is None
+    assert document["embedding_usage_reason"]
+    by_label = {item["label"]: item for item in document["runs"]}
+    full = by_label["live_fee_grounding"]
+    assert full["run_id"] == "8d1bc6df-340e-4f11-920e-dc8ff9d109c4"
+    assert "run_id_reason" not in full
     assert [item["node"] for item in full["nodes"]] == [
         "receive_question",
-        "route_sources",
         "retrieve_context",
         "generate_answer",
     ]
-    assert full["generation_mode"] == "pipeline"
-    assert full["retrieval_mode"] == "pipeline"
-    assert full["sources"] == ["rag"]
-    assert full["checkpoint_count"] >= 3
-    context_text = "\n".join(item["text"] for item in full["nodes"][2]["output"]["context"])
-    assert "Marcos" in context_text and "22%" in context_text
-    assert "Marcos" in full["answer"] and "22%" in full["answer"]
-    by_label = {item["label"]: item for item in document["runs"] if "label" in item}
-    empty = by_label["empty_question"]
-    assert [item["node"] for item in empty["nodes"]] == ["receive_question", "refuse_empty"]
-    gap = by_label["no_context_above_threshold"]
-    assert gap["nodes"][-1]["node"] == "insufficient_context"
-    assert gap["answer"].startswith("I don't have information about that.")
+    assert full["nodes_basis"] == instrumented["runs"][0]["nodes_basis"]
+    assert "infer" not in full["nodes_basis"].lower()
+    assert full["generation_mode"] == "live"
+    assert full["checkpoint_count"] == 5
+    assert len(full["checkpoints"]) == 5
+    assert "checkpoints_reason" not in full
+    assert full["tokens"]["prompt_tokens"] == 661
+    assert full["tokens"]["completion_tokens"] == 293
+    assert full["tokens"]["total_tokens"] == 954
+    assert "tokens_reason" not in full
+    assert "22%" in full["answer"] and "Marcos Ibáñez" in full["answer"]
+    assert {item["source_document"] for item in full["sources"]} >= {
+        "pricing-model",
+        "objection-handling",
+    }
+    assert full["embedding_usage"] is None
+    assert full["embedding_usage_reason"]
+    gap = by_label["live_outside_corpus"]
+    assert gap["run_id"] == "58100d65-a9a4-46e9-9adf-bfbe3deebc7f"
+    assert [item["node"] for item in gap["nodes"]] == [
+        "receive_question",
+        "retrieve_context",
+        "insufficient_context",
+    ]
+    assert gap["checkpoint_count"] == 5
+    assert gap["generation_mode"] == "not_called"
+    assert gap["tokens"] is None
+    assert gap["tokens_reason"]
+    assert gap["embedding_usage"] is None
+    assert gap["answer"].startswith("No tengo información sobre eso.")
 
 
 def test_eval_live_answer_is_grounded_in_the_briefing(tmp_path):
@@ -279,8 +308,8 @@ def test_eval_live_answer_is_grounded_in_the_briefing(tmp_path):
     if not (settings.generation_remote_ready and settings.embedding_remote_ready):
         pytest.skip(
             "GENERATION_* and EMBEDDING_* are empty in this process. "
-            "The recorded live pass is evidence/llm-live/ (22 passed, 0 skipped). "
-            "A stand-in answer is not that pass."
+            "The recorded live run is docs/langgraph/evidence/llm-live/. "
+            "This process does not invent an answer."
         )
     result = run_agent(
         "Can you drop the executive-search fee from 22% to 15%?",

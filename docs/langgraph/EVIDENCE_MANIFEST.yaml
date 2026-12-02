@@ -1,0 +1,67 @@
+currency: CURRENT
+project: 039-ai-eng-langgraph-agent-base
+pr: https://github.com/Picazo333/nexova-ai-engineering/pull/18
+verified_head: 885864222222df7028defce029e506e9d8f00159
+captured_at: "2026-11-06 11:43-11:45 CST"
+branch: feature/langgraph-agent-base
+
+items:
+  - id: R16
+    status: PASS
+    currency: CURRENT
+    summary: >
+      test_eval_live_answer_is_grounded_in_the_briefing PASSED.
+      13 passed, sin skip. La respuesta mantiene el 22% y deriva
+      el descuento a Marcos Ibáñez. Cita pricing-model y objection-handling.
+    evidence:
+      - docs/langgraph/evidence/llm-live/README.md
+      - docs/langgraph/evidence/llm-live/01-pytest-live.txt
+      - docs/langgraph/evidence/llm-live/02-run-agent-live.json
+      - docs/langgraph/evidence/llm-live/03-pytest-agent-graph-full.txt
+    sha256:
+      README.md: cb1ceb934a6e3ed993bfd49746ed09140033e2541176f13afa17f907f37df5e5
+      01-pytest-live.txt: 9bd41167b04d7bdca118feb8edb470471ad29676f17f0c2fc986babb83e10d45
+      02-run-agent-live.json: e545ad56a96dbe29d0364a10565103b3c4c6df7a94ec3e749f1e8dbc7b5767e9
+      03-pytest-agent-graph-full.txt: 0106bd11e5ed2201a8e1461f9b38df93c7a4c4b8b738aa454d4f564af0db7a85
+  - id: R25
+    status: PASS
+    currency: CURRENT
+    verified_head: c63c26f08cac9330263f4fdbb1c1f31a3f7e36bb
+    captured_at: "2026-11-06 12:09 CST"
+    summary: >
+      Traza instrumentada del grafo compilado con MemorySaver.
+      Corrida 8d1bc6df-340e-4f11-920e-dc8ff9d109c4:
+      receive_question, retrieve_context, generate_answer,
+      5 checkpoints, 661+293=954 tokens de generación,
+      respuesta con 22% y rebaja a Marcos Ibáñez.
+      Corrida 58100d65-a9a4-46e9-9adf-bfbe3deebc7f:
+      receive_question, retrieve_context, insufficient_context,
+      5 checkpoints, tokens de generación null porque no hubo generación.
+      El uso de embeddings queda null: el harness no lo recoge.
+      docs/langgraph/trace-full-run.json se deriva de
+      trace-full-run.instrumented.json.
+    evidence:
+      - docs/langgraph/evidence/r25-instrumented/README.md
+      - docs/langgraph/evidence/r25-instrumented/run_trace.py
+      - docs/langgraph/evidence/r25-instrumented/trace-instrumented.json
+      - docs/langgraph/evidence/r25-instrumented/trace-full-run.instrumented.json
+      - docs/langgraph/evidence/r25-instrumented/run.log
+      - docs/langgraph/evidence/r25-instrumented/secret-scan.json
+      - docs/langgraph/trace-full-run.json
+    sha256:
+      README.md: 415e17dff327534f44d58abf9797e66fc7c8ebad37f8f94f648a235b24d8f948
+      run_trace.py: da9845e031b8294879d2f30c8fc232f2c47e1b22e527b1a700a9c878ed3d08ec
+      trace-instrumented.json: ffecb7c440354555fd75c762f84273c58200cb8c39dcaa7898b2a41ede116883
+      trace-full-run.instrumented.json: c8e9fdca0a07a2bb82ea812cde8517582d2f1b8d7d455b04105d82ce584ff020
+      run.log: 91170d89db2fc80ace65f6cded77c8728c77db13545206444cee6faf3e366a88
+      secret-scan.json: 794541283c534de29c5ddd7ddc72499e67eb7a057bd3acd1872f8b3523a15097
+    model: online/openrouter/deepseek/deepseek-v4-flash
+    generation_base_url: https://llm.4geeks.ai/v1
+    fee_run_id: 8d1bc6df-340e-4f11-920e-dc8ff9d109c4
+    outside_run_id: 58100d65-a9a4-46e9-9adf-bfbe3deebc7f
+    generation_tokens:
+      prompt: 661
+      completion: 293
+      total: 954
+    embedding_usage: null
+    embedding_usage_reason: The harness does not collect embedding usage.

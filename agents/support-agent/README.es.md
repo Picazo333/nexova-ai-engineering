@@ -33,5 +33,6 @@ PYTHONPATH=services/api:. uv run python -m app.agent.export_compare
 ```
 
 La generación en vivo necesita `GENERATION_MODEL_ID`, `GENERATION_BASE_URL` y `GENERATION_API_KEY`. La recuperación con el embedder remoto necesita `EMBEDDING_*`. La corrida live registrada está en `evidence/llm-live/`: 22 passed, 0 skipped, y `POST /agent/query` devolvió HTTP 200 con `receive_question` → `route_sources` → `retrieve_context` → `generate_answer`. Esa traza es la primera corrida de `docs/langgraph/trace-full-run.json`. Este checkout sigue saltando el eval en vivo si esas variables están vacías. Un doble no aprueba ese criterio. La columna del ticket lee una incidencia que guardó el gestor.
+La traza publicada se deriva de la corrida instrumentada en `docs/langgraph/evidence/r25-instrumented/`. Modelo de generación: `online/openrouter/deepseek/deepseek-v4-flash` en `https://llm.4geeks.ai/v1`. La corrida de tarifa `8d1bc6df-340e-4f11-920e-dc8ff9d109c4` mantiene el 22% y nombra a Marcos Ibáñez (661+293=954 tokens de generación, 5 checkpoints). Se rehace con `PYTHONPATH=services/api uv run python -m app.agent.export_trace`. Los tests de routing pueden sustituir las dos funciones del pipeline. Esos sustitutos no son la traza publicada.
 
 > _English version: [README.md](./README.md)._
