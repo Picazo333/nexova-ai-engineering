@@ -9,6 +9,79 @@ _Estas instrucciones tambien estan disponibles en [espanol](./README.es.md)._
 
 ---
 
+## RAG knowledge base
+
+Sales questions are answered from the official Nexova documents in `docs/company-knowledge-base/`. The pipeline is `setup()` and `embed()` in `data/process/rag.py`, then `retrieve()`, `generate_answer()` and `query()` in `data/pipelines/rag.py`. The existing FastAPI app in `services/api` exposes `POST /knowledge/query`. The page is `uis/knowledge-query/`, served at `/conocimiento`.
+
+The root `pyproject.toml` and `uv.lock` stay because the statement fixes those commands and paths:
+
+- Line 59: install with `uv add` (Qdrant client, an embeddings library, the generation SDK, FastAPI), never `pip install` or `pipenv`.
+- Lines 68–72: chunking in `data/process/rag.py`, retrieval in `data/pipelines/rag.py`, the HTTP endpoint in `services/api/`, the UI in `uis/`, and the unit tests in `tests/pipelines/test_rag.py`.
+- Line 114: `python -m pytest tests/pipelines/test_rag.py`.
+
+That root project is only for `data/` and `tests/`. `services/api` keeps its own `pyproject.toml` and `uv.lock`. FastAPI, uvicorn and the auth libraries live there. The knowledge router is mounted in `services/api/app/main.py`. It does not start a second app.
+
+Qdrant is declared in `docker-compose.yml`. With `QDRANT_URL` empty, the Python client uses its embedded engine and stores data in `data/qdrant/`, which is gitignored and recreated by `setup()`.
+
+```bash
+uv sync --all-groups
+cp .env.example .env
+# Fill EMBEDDING_* and GENERATION_* with two different 4Geeks model IDs when you have them.
+# Without those values the live model calls refuse to run. They do not invent an answer.
+docker compose up -d qdrant   # optional; omit it to use the embedded engine
+uv run python -m data.process.rag
+cd services/api && uv sync
+cd ../..
+export PYTHONPATH=.:packages:services/api
+export JWT_SECRET=local-dev-only
+services/api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m pytest tests/pipelines/test_rag.py
+```
+
+The query page is `http://127.0.0.1:8000/conocimiento`. `RAG_EMBED_BACKEND=fastembed` indexes with a local open-source model so retrieval can be exercised. That model is not the 4Geeks embeddings model. `uv run python -m data.eval.recall_at_3` prints `BLOCKED_HITL` for the official criterion unless the remote embeddings settings are present. The design note is [docs/rag/rag-design.md](docs/rag/rag-design.md).
+
+## LangGraph support agent
+
+The graph is `services/api/app/agent/`. `services/api/app/main.py` mounts `POST /agent/query` and `GET /agent/runs/{run_id}` on the same FastAPI app. The page at `/agente` shows a RAG run and a ticket-tool run side by side.
+
+Nodes: `receive_question`, `route_sources`, `retrieve_context`, `lookup_ticket`, `report_ticket`, `generate_answer`, `compose_sources`, `refuse_empty`, `insufficient_context`. A conditional edge after `route_sources` sends the question to the knowledge base, the ticket tool, or both, from the wording alone. `query()` stays the monolithic RAG helper and is not a graph node.
+
+The ticket tool is read-only. By default it calls `get_incident` / `list_incidents` in `services/api/incident_store.py` — the same functions behind `GET /api/incidents` and `GET /api/incidents/{id}`. It does not create, update, or delete incidents. The HTTP routes require a bearer token; the in-process reader checks that same token and does not keep it in the trace. Set `INCIDENT_API_BASE_URL` to call those routes over HTTP instead. `INCIDENT_API_TOKEN` is optional and only used for that HTTP hop. Both stay empty in `.env.example`.
+
+The call waits at most 4 seconds (`TICKET_TOOL_TIMEOUT_SECONDS`). A timeout, an error, a missing token, or a missing ticket returns “I couldn't confirm that ticket's status right now.” (Spanish: “No pude confirmar el estado de ese ticket ahora mismo.”). The answer does not invent a status.
+
+The support agent still has no inventory tool and does not answer stock questions. Equipment stock is the inventory API under `/inventory` (SQLModel, PostgreSQL). That API is not a tool of the graph.
+
+```bash
+uv run python -m pytest tests/pipelines/test_agent_graph.py tests/pipelines/test_agent_routing.py
+cd services/api && uv run pytest
+PYTHONPATH=services/api:. uv run python -m app.agent.export_trace
+PYTHONPATH=services/api:. uv run python -m app.agent.export_compare
+```
+
+[docs/langgraph/trace-full-run.json](docs/langgraph/trace-full-run.json) starts with the live `POST /agent/query` trace copied from [evidence/llm-live/02-api-agent-query.txt](evidence/llm-live/02-api-agent-query.txt). That answer keeps the 22% fee and names Marcos Ibáñez. [docs/langgraph/traces-side-by-side.json](docs/langgraph/traces-side-by-side.json) puts that same trace next to a ticket trace read from the incident manager. The pytest log of that live run is [evidence/llm-live/01-pytest-agent-live.txt](evidence/llm-live/01-pytest-agent-live.txt): 22 passed, 0 skipped. This VM still skips the live eval when `GENERATION_*` and `EMBEDDING_*` are empty. A stand-in does not pass that criterion.
+The checked-in export [docs/langgraph/trace-full-run.json](docs/langgraph/trace-full-run.json) is derived from the instrumented live capture in [docs/langgraph/evidence/r25-instrumented/](docs/langgraph/evidence/r25-instrumented/). `PYTHONPATH=services/api uv run python -m app.agent.export_trace` rewrites that file's evidence path into the repo and leaves embedding usage null, because the harness did not collect it. Node names, `run_id`, checkpoints and generation tokens are the measured values: fee run `8d1bc6df-340e-4f11-920e-dc8ff9d109c4` (661 prompt + 293 completion = 954), outside-corpus run `58100d65-a9a4-46e9-9adf-bfbe3deebc7f` with generation tokens null. The harness `run_trace.py` stays in that evidence folder. It points at the machine where it was captured, so it is not a repo script and pytest does not collect it. A routing test may still stub `retrieve` and `generate_answer`; that stub is not the published trace. Without the two model settings in this process, the live pytest skips and does not invent an answer.
+
+---
+
+## Containers
+
+Development runs from the repository root:
+
+```bash
+make up
+```
+
+`make up` fills the gitignored `.env` (it does not print secrets) and runs `docker compose up --build`. Three processes come up on the network `monorepo-dev`:
+
+| URL | Process |
+| --- | --- |
+| http://127.0.0.1:3000 | Next.js portal. The ticket calls this app `website`. In this fork the app is `uis/portal`, started by `uis/website`. |
+| http://127.0.0.1:3001 | Next.js backoffice. It calls the API at `http://services:8000`. |
+| http://127.0.0.1:8000/health | FastAPI. `GET /health` returns `{"status":"ok"}`. |
+
+`docker compose ps` shows the health of each service. Inside the network the API is `services` and Qdrant is `qdrant`. The browser uses the published ports, because a browser on the host cannot resolve Docker DNS. The production runbook is [docs/container/RUNBOOK.md](docs/container/RUNBOOK.md). This checkout has not been deployed to a VPS.
+
 ## Purpose
 
 This repository is the **starter template** for transversal projects. You will work on real company scenarios (Brasaland, TrackFlow, Nexova), building deliverables that map to course milestones (Web, Programming, Backend, Telemetry, RAG, Agents, Workflows, Real-time).
@@ -49,13 +122,16 @@ You are building **one company** across many milestones and projects. Each top-l
 
 ---
 
-## Current status of the template
+## Current project status
 
-> 💡 This repository currently provides a **base folder structure and documentation skeleton** only. It does not include runnable apps or global scripts yet.
+> 💡 This repository is now the **cumulative Nexova Solutions monorepo** used across 4Geeks milestones.
 >
-> - `CONTEXT.md` is a placeholder and must be replaced with your assigned company context.
-> - There is no root `AGENTS.md` yet.
-> - Shared package metadata exists in `packages/shared/package.json` (`@repo/shared-types`), but no workspace runner is configured at root.
+> - `CONTEXT.md` contains the selected Nexova company briefing.
+> - Root `AGENTS.md`, `memory-bank/`, `.agents/`, `PROJECT_STATE.md`, and `noema.project.yaml` provide the current agent/development governance layer.
+> - `.agents/` is for coding-agent instructions; the existing `agents/` and `skills/` folders remain product/runtime namespaces for Nexova.
+> - The current milestone now contains complete source implementations for the public website and independent internal backoffice; dependency install/build/runtime evidence is still pending.
+> - The root npm workspace includes `uis/website`, `uis/backoffice`, `packages/shared`, and the evidence-backed shared `packages/design-system`.
+> - No backend is introduced by this milestone because the rubric does not require one and no current persistence/API need justifies it.
 
 ---
 
@@ -112,6 +188,10 @@ Read the linked `README.md` inside each folder before you start coding there.
 | [`data/eval/`](./data/eval/README.md)           | Quality measurement          | Golden sets, RAG/agent eval datasets, experiment metrics                  |
 
 **Flow:** `raw` → `pipelines` → `process` → consumed by `services/`, `uis/`, or `agents/`. Use `eval` to prove quality.
+
+### Sales forecast
+
+Monthly revenue forecast for Nexova. Entry point: `scripts/train_sales_forecast.py`. Definitions, the 8-year/2-year split, and how to run it: [`pipelines/README.md`](./pipelines/README.md). Series: `data/raw/nexova_sales.csv` (official file, see `data/raw/SALES_DATASET.md`). Spanish: [`pipelines/README.es.md`](./pipelines/README.es.md).
 
 ### `agents/` — AI agents
 
@@ -298,6 +378,23 @@ ai-engineering-company-project-monorepo/
 - [How to start a coding project](https://4geeks.com/lesson/how-to-start-a-project)
 
 ---
+
+## Incident analysis
+
+Internal tool for the Nexova support CSV. The rules live in `packages/incident_analysis` and are shared by the script and the API. Customer emails are never printed, returned, or stored.
+
+```bash
+python scripts/analyze.py scripts/incidents-nexova.csv
+```
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r services/api/requirements.txt
+PYTHONPATH=packages:services/api uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`. The supplier directory is at `http://127.0.0.1:8000/proveedores`. `cd services/api && uv run seed` loads the 15 Nexova contracts from `scripts/nexova-supplier-BRIEFING.es.md`. Details: `services/api/README.md` and `uis/backoffice/README.md`.
 
 ## Contributors
 

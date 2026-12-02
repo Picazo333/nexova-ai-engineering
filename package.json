@@ -1,0 +1,29 @@
+{
+  "name": "nexova-ai-engineering",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nexova Solutions: utilidades TypeScript de dominio (Hito 2, 4Geeks AI Engineering)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "demo": "tsx src/demo.ts",
+    "demo:node": "tsc && node dist/demo.js",
+    "dev:website": "npm run dev --workspace @nexova/website",
+    "dev:backoffice": "npm run dev --workspace @nexova/backoffice",
+    "check": "npm run typecheck && npm run build"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "type": "module",
+  "workspaces": [
+    "uis/website",
+    "uis/backoffice",
+    "packages/shared",
+    "packages/design-system"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
