@@ -5,11 +5,30 @@
   "scripts": {
     "dev": "npm --prefix ../portal run dev:container",
     "build": "npm --prefix ../portal run build",
-    "start": "npm --prefix ../portal run start:container"
+    "start": "npm --prefix ../portal run start:container",
+    "typecheck": "tsc -b --pretty false",
+    "preview": "vite preview --host 0.0.0.0",
+    "assets:prepare": "node ../../scripts/prepare-premium-assets.mjs",
+    "predev": "npm run assets:prepare",
+    "prebuild": "npm run assets:prepare"
   },
   "dependencies": {
     "next": "15.5.29",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@nexova/design-system": "*",
+    "gsap": "3.15.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.0",
+    "sharp": "0.35.4"
   }
 }

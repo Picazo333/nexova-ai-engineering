@@ -25,3 +25,10 @@ uis/portal/coverage/
 data/qdrant/
 data/agent_traces/
 data/eval/recall-report.json
+dist/
+coverage/
+.vite/
+.DS_Store
+.env
+.env.*
+!.env.example

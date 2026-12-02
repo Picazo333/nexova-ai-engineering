@@ -66,3 +66,30 @@ La prueba `services/api/tests/test_assets.py` compara esos SHA-256 con el manifi
 Hay dos animaciones de 180 ms (`--motion-state`): el fondo del resultado de incidencias y el fondo de la fila cuya tarifa o estado acaba de cambiar. No corren con `prefers-reduced-motion` ni cuando `html[data-motion=reduced]`. El directorio sigue mostrando el dato nuevo sin esa animación.
 
 En el directorio, el país, la categoría y el estado del filtro se guardan en `sessionStorage` de la pestaña. Al volver desde otra sección, el listado se recupera sin recargar a mano.
+# Nexova Backoffice
+
+Independent internal operations application for Nexova.
+
+## Development
+From the repository root:
+
+```bash
+npm install
+npm run dev:backoffice
+```
+
+Expected local port: `3001`.
+
+## Current implementation
+- React + TypeScript + Vite.
+- independent operational layout rather than a copy of the public website;
+- Oni Nocturne Oxblood translated to a lower-ornament, higher-density UI;
+- source-labelled company baselines visible on screen;
+- operational table, domain view, status language and responsive layout;
+- shared foundations from `@nexova/design-system`.
+
+## Data provenance
+The current metrics are scenario baselines from `CONTEXT.md`, explicitly labelled as **not live telemetry**.
+
+## Validation
+Source implementation is complete. Dependency install, real typecheck/build, browser runtime, accessibility and screenshot evidence remain required before rubric PASS.
