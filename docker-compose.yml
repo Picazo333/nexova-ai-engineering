@@ -1,8 +1,8 @@
 services:
   uis:
     build:
-      context: ./uis
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: uis/Dockerfile
       target: dev
     ports:
       - "3000:3000"

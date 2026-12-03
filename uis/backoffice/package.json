@@ -14,7 +14,7 @@
     "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1",
-    "@nexova/design-system": "*"
+    "@nexova/design-system": "file:../../packages/design-system"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",

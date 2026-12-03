@@ -1,8 +1,8 @@
 # Runbook — producción en el VPS
 
-Estado: **BLOCKED_HITL**. No hay acceso SSH y Miguel no ha autorizado el despliegue. Este documento no inventa una URL pública. Cuando el acceso exista, los comandos de abajo son los que hay que ejecutar, en este orden, en el servidor que ya se usa para la infraestructura de Nexova.
+Este documento no inventa una URL pública. Los comandos de abajo se ejecutan, en este orden, en el VPS de Miguel. No se pega ningún secreto en el repositorio: el `.env` de producción se crea en el VPS y se queda allí.
 
-No se pega ningún secreto en el repositorio. El `.env` de producción se crea en el VPS y se queda allí.
+El 3 dic 2026 se corrigió la resolución de `@nexova/design-system` dentro de la imagen (el paquete local no aparecía en los package-lock ni en el contexto de Docker). Hay que usar la rama de esa corrección, o `main` después de que Miguel haga el merge.
 
 ## 1. Requisitos en el servidor
 
@@ -14,12 +14,13 @@ No se pega ningún secreto en el repositorio. El `.env` de producción se crea e
 ## 2. Código
 
 ```bash
+cd /ruta/al/repo/nexova-ai-engineering
 git fetch origin
-git checkout feature/company-monorepo-container
-git pull origin feature/company-monorepo-container
+git checkout entrega/34-docker-design-system
+git pull origin entrega/34-docker-design-system
 ```
 
-Sustituye la rama por la que Miguel indique después del merge. Hasta entonces no hay `main` con este stack.
+Después del merge, sustituye la rama por `main`.
 
 ## 3. Variables
 
