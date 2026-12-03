@@ -270,7 +270,20 @@ States that matter:
 - `Completed` when the fact transaction has committed and the log says `completed`, and also when the flow exits because the lock is already held (`skipped_locked`). A lock collision is not a failure of the data.
 - `Failed` when extract, transform, or load raises. The fact transaction is rolled back and the log says `failed`.
 
-Optional second flow, not part of the Part 1 bar: `backfill_weekly_office_program_performance`. It calls the same three tasks once per requested `week_start`. Part 3 can split the stages into subflows. Part 1 keeps a single main flow.
+Optional second flow, not part of the Part 1 bar: `backfill_weekly_office_program_performance`. It would call the same three tasks once per requested `week_start`. It is not built.
+
+Part 3 splits the three stages into subflows. `run_weekly_office_program_performance` coordinates them and does not contain their logic. Each subflow takes explicit arguments and returns its result. Nothing is passed through a module global.
+
+| Subflow | Inputs | Output |
+| --- | --- | --- |
+| `extract_weekly_office_program_events` | `window_start`, `window_end` | The extract payload (`records`, `identity`, `other_event_rows`). |
+| `transform_weekly_office_program_kpis` | the extract payload | Grains and skip counts. |
+| `load_weekly_office_program_performance_report` | `run_id`, transformed payload, `other_event_rows` | The finished run row. |
+| `write_weekly_office_program_eval` | the snapshot payload | Optional eval path. The main flow calls it with `return_state=True`, so a disk failure does not roll back the load. |
+
+Inside `transform_weekly_office_program_kpis`, four tasks compute the briefing KPIs from the in-memory events: `total_material_cost` (Material Cost per Office/Programme), `kits_delivered_count` (Kits Delivered), `shortage_events_count` (Shortage Frequency), and `cost_variance_events_count` (Cost Variance Frequency). The cached task `transform_weekly_office_program` still produces the payload the load writes. The subflow refuses to return that payload when the four tasks disagree with it.
+
+The questions in the next section were already answered by the Part 2 run: eventId and order_id dedup, the fact-transaction rollback, the late recompute, the Monday heartbeat fields, the three database retries, and the single-running lock. Part 3 does not add another resilience mechanism on top of those.
 
 Prefect block: a Secret block named `nexova-postgres`. It holds the database URL the API already uses for `telemetry_events`. The flow loads that block for both the read of `telemetry_events` and the write to `reporting`. The URL is not written in this document, in source, or in tests. Local Postgres and Supabase are the same schema behind that block; the block is the only place the connection is configured.
 
@@ -293,6 +306,8 @@ from data.pipelines.weekly_office_program import (
 | `GET /reporting/weekly-office-program-performance` | `query_weekly_office_program_performance` | KPI query. Optional `week_start`. When omitted, the latest `week_start` present in `reporting.weekly_office_program_performance`. Body: `{ "week_start", "entries" }`, each entry carrying `office`, `programme_id`, `total_material_cost`, `kits_delivered_count`, `shortage_events_count`, `cost_variance_events_count`, and `currency`. |
 
 `query_weekly_office_program_performance` only reads the reporting table. It does not recompute. Recomputation goes through the flow.
+
+The backoffice page `/reporting` (`uis/backoffice/`) reads `GET /reporting/weekly-office-program-performance`. It labels each column with the briefing name: Material Cost per Office/Programme, Kits Delivered, Shortage Frequency, and Cost Variance Frequency, and it shows the Monday `week_start` the rows cover. Laura (CEO) and Elena (L&D Manager) are the readers. EUR and USD stay on separate rows.
 
 ## Questions to Help You Design
 

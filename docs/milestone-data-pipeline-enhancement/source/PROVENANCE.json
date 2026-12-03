@@ -1,0 +1,35 @@
+[
+  {
+    "file": "OFFICIAL_README.md",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-enhancement/README.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-enhancement/README.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-enhancement/README.md",
+    "sha256": "d9884eb011e00ac89c48e11680e080af1610c92b662a6c19b002bcfae0491a5c",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-milestone-data-pipeline-enhancement",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-enhancement"
+  },
+  {
+    "file": "OFFICIAL_README.es.md",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-enhancement/README.es.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-enhancement/README.es.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-enhancement/README.es.md",
+    "sha256": "368985b7c9b6cec13ad4f2a4d6247c0e5cc376fcfc1afbdf8458746910357795",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-milestone-data-pipeline-enhancement",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-enhancement"
+  },
+  {
+    "file": "learn.json",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-enhancement/learn.json",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-enhancement/learn.json",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-enhancement/learn.json",
+    "sha256": "7e6278008ce25378990d1e1dc31c53a40bbc4c5fda1ce324297abe0d4b565e17",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-milestone-data-pipeline-enhancement",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-enhancement"
+  }
+]

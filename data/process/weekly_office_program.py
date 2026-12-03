@@ -98,22 +98,84 @@ def transform_weekly_office_program(records: list[dict[str, Any]]) -> dict[str, 
     eventId. inbound, outbound, and kit-cost events also keep one row per
     (event_type, order_id). stock_threshold_triggered stays on eventId only.
     """
-    counts = {name: 0 for name in BUSINESS_EVENT_TYPES}
-    if not records:
-        return {
-            "grains": [],
-            "records_read": 0,
-            "records_after_dedup": 0,
-            "records_skipped": 0,
-            "missing_total_cost_minor": 0,
-            "currency_conflict": 0,
-            "missing_dimension": 0,
-            "event_type_counts": counts,
-            "distinct_session_id": 0,
-            "offices_present": [],
-        }
+    usable, stats = _prepare(records)
+    stats["grains"] = _aggregate(usable)
+    return stats
 
-    frame = _frame(records)
+
+def total_material_cost(records: Any) -> list[dict[str, Any]]:
+    """Material Cost per Office/Programme.
+
+    Sum of total_cost_minor / 100 on deduped inbound_order_created. A null,
+    bool, float, or string cost is not a number and is left out of the sum.
+    """
+    usable, _stats = _prepare(records)
+    return _measure_rows(measure_total_material_cost(usable), "total_material_cost", money=True)
+
+
+def kits_delivered_count(records: Any) -> list[dict[str, Any]]:
+    """Kits Delivered. One deduped outbound_order_created counts as one kit.
+
+    quantity is not added into the count.
+    """
+    usable, _stats = _prepare(records)
+    return _measure_rows(
+        measure_event_count(usable, "outbound_order_created"),
+        "kits_delivered_count",
+        money=False,
+    )
+
+
+def shortage_events_count(records: Any) -> list[dict[str, Any]]:
+    """Shortage Frequency. Count of deduped stock_threshold_triggered.
+
+    A shared order_id does not collapse two shortage crossings.
+    """
+    usable, _stats = _prepare(records)
+    return _measure_rows(
+        measure_event_count(usable, "stock_threshold_triggered"),
+        "shortage_events_count",
+        money=False,
+    )
+
+
+def cost_variance_events_count(records: Any) -> list[dict[str, Any]]:
+    """Cost Variance Frequency. Count of deduped kit_cost_variance_detected.
+
+    unit_cost_minor on that event is not added into total_material_cost.
+    """
+    usable, _stats = _prepare(records)
+    return _measure_rows(
+        measure_event_count(usable, "kit_cost_variance_detected"),
+        "cost_variance_events_count",
+        money=False,
+    )
+
+
+def _empty_stats() -> dict[str, Any]:
+    return {
+        "records_read": 0,
+        "records_after_dedup": 0,
+        "records_skipped": 0,
+        "missing_total_cost_minor": 0,
+        "currency_conflict": 0,
+        "missing_dimension": 0,
+        "event_type_counts": {name: 0 for name in BUSINESS_EVENT_TYPES},
+        "distinct_session_id": 0,
+        "offices_present": [],
+    }
+
+
+def _prepare(records: Any) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Usable rows plus the skip counts. A non-list or a non-dict row is ignored."""
+    if not isinstance(records, list):
+        return pd.DataFrame(), _empty_stats()
+    dicts = [item for item in records if isinstance(item, dict)]
+    if not dicts:
+        return pd.DataFrame(), _empty_stats()
+
+    frame = _frame(dicts)
+    counts = {name: 0 for name in BUSINESS_EVENT_TYPES}
     distinct_session_id = int(frame["session_id"].dropna().nunique())
     offices_present = sorted(
         {office for office in frame["office"].dropna().unique() if office in OFFICE_CURRENCY}
@@ -137,12 +199,10 @@ def transform_weekly_office_program(records: list[dict[str, Any]]) -> dict[str, 
         usable["week_start"] = _week_start(usable["timestamp"])
         usable, removed_grains = _drop_grain_currency_conflicts(usable)
 
-    grains = _aggregate(usable) if not usable.empty else []
     currency_conflict_count = int(currency_conflict.sum()) + removed_grains
     missing_cost_count = int(missing_cost.sum())
     missing_dimension_count = int(missing_dimension.sum())
-    return {
-        "grains": grains,
+    stats = {
         "records_read": int(len(frame)),
         "records_after_dedup": int(len(kept)),
         "records_skipped": missing_cost_count + currency_conflict_count + missing_dimension_count,
@@ -153,6 +213,52 @@ def transform_weekly_office_program(records: list[dict[str, Any]]) -> dict[str, 
         "distinct_session_id": distinct_session_id,
         "offices_present": offices_present,
     }
+    return usable, stats
+
+
+_GRAIN = ["office", "programme_id", "week_start", "currency"]
+
+
+def measure_total_material_cost(frame: pd.DataFrame) -> pd.Series:
+    """Minor units of inbound cost per grain. Empty when the frame has no inbound rows."""
+    if frame.empty or "event_type" not in frame.columns:
+        return pd.Series(dtype="int64")
+    inbound = frame.loc[frame["event_type"].eq("inbound_order_created")]
+    if inbound.empty:
+        return pd.Series(dtype="int64")
+    summed = inbound.groupby(_GRAIN, dropna=False)["cost_minor"].sum()
+    return summed.fillna(0).astype("int64")
+
+
+def measure_event_count(frame: pd.DataFrame, event_type: str) -> pd.Series:
+    """Row count of one event type per grain."""
+    if frame.empty or "event_type" not in frame.columns:
+        return pd.Series(dtype="int64")
+    subset = frame.loc[frame["event_type"].eq(event_type)]
+    if subset.empty:
+        return pd.Series(dtype="int64")
+    return subset.groupby(_GRAIN, dropna=False).size().astype("int64")
+
+
+def _measure_rows(series: pd.Series, field: str, money: bool) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if series.empty:
+        return rows
+    for key, value in series.items():
+        office, programme_id, week_start, currency = key
+        week = week_start.isoformat() if isinstance(week_start, date) else str(week_start)
+        amount = money_from_minor(int(value)) if money else int(value)
+        rows.append(
+            {
+                "office": office,
+                "programme_id": programme_id,
+                "week_start": week,
+                "currency": currency,
+                field: amount,
+            }
+        )
+    rows.sort(key=lambda item: (item["week_start"], item["office"], item["programme_id"], item["currency"]))
+    return rows
 
 
 def _frame(records: list[dict[str, Any]]) -> pd.DataFrame:
@@ -247,37 +353,28 @@ def _drop_grain_currency_conflicts(frame: pd.DataFrame) -> tuple[pd.DataFrame, i
 def _aggregate(frame: pd.DataFrame) -> list[dict[str, Any]]:
     if frame.empty:
         return []
-    cost_minor = (
-        frame.loc[frame["event_type"].eq("inbound_order_created")]
-        .groupby(["office", "programme_id", "week_start", "currency"], dropna=False)["cost_minor"]
-        .sum()
-    )
-    presence = (
-        frame.groupby(
-            ["office", "programme_id", "week_start", "currency", "event_type"],
-            dropna=False,
-        )
-        .size()
-        .unstack(fill_value=0)
-    )
-    for name in BUSINESS_EVENT_TYPES:
-        if name not in presence.columns:
-            presence[name] = 0
-    table = presence.join(cost_minor.rename("cost_minor"), how="left")
-    table["cost_minor"] = table["cost_minor"].fillna(0).astype("int64")
-    table = table.reset_index()
+    cost = measure_total_material_cost(frame)
+    kits = measure_event_count(frame, "outbound_order_created")
+    shortages = measure_event_count(frame, "stock_threshold_triggered")
+    variances = measure_event_count(frame, "kit_cost_variance_detected")
+    keys: set[tuple[Any, ...]] = set()
+    for series in (cost, kits, shortages, variances):
+        keys.update(series.index.tolist())
     grains: list[dict[str, Any]] = []
-    for row in table.to_dict(orient="records"):
+    for key in keys:
+        office, programme_id, week_start, currency = key
+        week = week_start.isoformat() if isinstance(week_start, date) else str(week_start)
+        cost_minor = int(cost[key]) if key in cost.index else 0
         grains.append(
             {
-                "office": row["office"],
-                "programme_id": row["programme_id"],
-                "week_start": row["week_start"].isoformat(),
-                "currency": row["currency"],
-                "total_material_cost": money_from_minor(int(row["cost_minor"])),
-                "kits_delivered_count": int(row["outbound_order_created"]),
-                "shortage_events_count": int(row["stock_threshold_triggered"]),
-                "cost_variance_events_count": int(row["kit_cost_variance_detected"]),
+                "office": office,
+                "programme_id": programme_id,
+                "week_start": week,
+                "currency": currency,
+                "total_material_cost": money_from_minor(cost_minor),
+                "kits_delivered_count": int(kits[key]) if key in kits.index else 0,
+                "shortage_events_count": int(shortages[key]) if key in shortages.index else 0,
+                "cost_variance_events_count": int(variances[key]) if key in variances.index else 0,
             }
         )
     grains.sort(key=lambda item: (item["week_start"], item["office"], item["programme_id"], item["currency"]))

@@ -1,0 +1,42 @@
+01:03:16.163 | INFO    | prefect - Starting temporary server on [url]
+See [url] for more information on running a dedicated Prefect server.
+01:03:19.732 | INFO    | Flow run 'industrious-serval' - Beginning flow run 'industrious-serval' for flow 'weekly_office_program_performance'
+01:03:19.809 | INFO    | Task run 'claim_pipeline_run-710' - Finished in state Completed()
+01:03:21.668 | INFO    | Flow run 'feathered-seal' - Beginning subflow run 'feathered-seal' for flow 'extract_weekly_office_program_events'
+01:03:21.685 | INFO    | Task run 'extract_business_events-0ae' - Finished in state Completed()
+01:03:22.670 | INFO    | Flow run 'feathered-seal' - Finished in state Completed()
+01:03:22.761 | INFO    | Flow run 'nice-grasshopper' - Beginning subflow run 'nice-grasshopper' for flow 'transform_weekly_office_program_kpis'
+01:03:22.792 | INFO    | Task run 'total_material_cost-df1' - Finished in state Completed()
+01:03:22.808 | INFO    | Task run 'kits_delivered_count-980' - Finished in state Completed()
+01:03:22.823 | INFO    | Task run 'shortage_events_count-3e9' - Finished in state Completed()
+01:03:22.841 | INFO    | Task run 'cost_variance_events_count-5a9' - Finished in state Completed()
+01:03:22.853 | INFO    | Task run 'transform_weekly_office_program-cd8' - Finished in state Cached(type=COMPLETED)
+01:03:23.763 | INFO    | Flow run 'nice-grasshopper' - Finished in state Completed()
+01:03:23.774 | INFO    | Task run 'mark_transformed-88b' - Finished in state Completed()
+01:03:26.009 | INFO    | Flow run 'thistle-jaguar' - Beginning subflow run 'thistle-jaguar' for flow 'load_weekly_office_program_performance_report'
+01:03:26.030 | INFO    | Task run 'load_weekly_office_program_performance-2d1' - Finished in state Completed()
+01:03:27.011 | INFO    | Flow run 'thistle-jaguar' - Finished in state Completed()
+01:03:27.105 | INFO    | Flow run 'venerable-jerboa' - Beginning subflow run 'venerable-jerboa' for flow 'write_weekly_office_program_eval'
+01:03:27.112 | INFO    | Task run 'write_eval_snapshot-637' - Finished in state Completed()
+01:03:28.107 | INFO    | Flow run 'venerable-jerboa' - Finished in state Completed()
+01:03:28.119 | INFO    | Task run 'note_optional_eval-52d' - Finished in state Completed()
+01:03:28.760 | INFO    | Flow run 'industrious-serval' - Finished in state Completed()
+weekly_office_program_performance
+status: completed
+run_id: df310168-c5f0-43bd-b332-8f9c3622c24b
+trigger: late_recompute
+phase: loaded
+window_start: 2026-11-09T00:00:00Z
+window_end: 2026-11-16T00:00:00Z
+started_at: 2026-11-13T01:03:19Z
+finished_at: 2026-11-13T01:03:26Z
+records_read: 15
+records_after_dedup: 11
+records_loaded: 3
+records_skipped: 2
+error: none
+office programme_id week_start currency total_material_cost kits_delivered_count shortage_events_count cost_variance_events_count
+miami b2b-sales 2026-11-09 USD 50.00 1 0 0
+valencia b2b-sales 2026-11-09 EUR 1240.50 1 2 1
+valencia unassigned 2026-11-09 EUR 0.00 1 0 0
+01:03:28.781 | INFO    | prefect - Stopping temporary server on [url]

@@ -1,0 +1,179 @@
+{
+  "notes": [
+    {
+      "name": "success-390",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 390,
+      "height": 844,
+      "consoleErrors": [],
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "empty-390",
+      "url": "http://127.0.0.1:3001/reporting?week_start=2020-01-06",
+      "width": 390,
+      "height": 844,
+      "consoleErrors": [],
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "loading-390",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 390,
+      "height": 844,
+      "consoleErrors": [],
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "success-768",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 768,
+      "height": 1024,
+      "consoleErrors": [],
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "empty-768",
+      "url": "http://127.0.0.1:3001/reporting?week_start=2020-01-06",
+      "width": 768,
+      "height": 1024,
+      "consoleErrors": [],
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "loading-768",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 768,
+      "height": 1024,
+      "consoleErrors": [],
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "success-1280",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 1280,
+      "height": 800,
+      "consoleErrors": [],
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "empty-1280",
+      "url": "http://127.0.0.1:3001/reporting?week_start=2020-01-06",
+      "width": 1280,
+      "height": 800,
+      "consoleErrors": [],
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "loading-1280",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 1280,
+      "height": 800,
+      "consoleErrors": [],
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "kpi-grow",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "reduced-1280",
+      "url": "http://127.0.0.1:3001/reporting",
+      "width": 1280,
+      "height": 800,
+      "consoleErrors": [],
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "motion": "reduced",
+      "reduced": true,
+      "fillAnimation": "none",
+      "h1": "Informe semanal de oficina y programa",
+      "overflow": false
+    },
+    {
+      "name": "not-found-1280",
+      "url": "http://127.0.0.1:3001/reporting/no-existe",
+      "width": 1280,
+      "height": 800,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "motion": "full",
+      "reduced": false,
+      "fillAnimation": "",
+      "h1": "No encontramos esa ruta",
+      "overflow": false
+    }
+  ],
+  "focused": [
+    "A #contenido",
+    "A /",
+    "A /reporting",
+    "A /backoffice/inventory/products",
+    "A /login",
+    "A http://127.0.0.1:3000",
+    "A http://127.0.0.1:8000/incidencias",
+    "INPUT   _R_1bsntb_"
+  ],
+  "axe": {
+    "success": {
+      "violations": []
+    },
+    "empty": {
+      "violations": []
+    }
+  },
+  "videoPath": "/opt/cursor/artifacts/reporting/video-raw/6c514ac2e3c17fb9f37d5aff182772f5.webm"
+}

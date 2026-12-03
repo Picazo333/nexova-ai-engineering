@@ -10,7 +10,10 @@ export default function Page() {
           corre en otro proceso y el navegador la llama con NEXT_PUBLIC_INVENTORY_API_URL.
         </p>
         <p className="actions">
-          <a className="button" href="/backoffice/inventory/products">
+          <a className="button" href="/reporting">
+            Abrir el informe semanal
+          </a>
+          <a className="button secondary" href="/backoffice/inventory/products">
             Abrir el inventario de activos
           </a>
         </p>

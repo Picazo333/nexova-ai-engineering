@@ -10,6 +10,11 @@ import { installTelemetryRuntime, trackSection } from "@/lib/telemetry";
 const LINKS = [
   { href: "/", label: "Panel", match: (path: string) => path === "/" },
   {
+    href: "/reporting",
+    label: "Informe",
+    match: (path: string) => path === "/reporting" || path.startsWith("/reporting/"),
+  },
+  {
     href: "/backoffice/inventory/products",
     label: "Inventario",
     match: (path: string) => path.startsWith("/backoffice/inventory"),
