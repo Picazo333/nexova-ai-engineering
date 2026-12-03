@@ -1,0 +1,3 @@
+git diff --name-only ffa52c4839dd15c7503068d73e0e2db347f5a334 -- services/telemetry/analysis.py services/api/app/telemetry/router.py services/api/app/telemetry/report.py
+
+(no output: those paths are unchanged)

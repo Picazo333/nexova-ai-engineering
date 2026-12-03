@@ -1,0 +1,47 @@
+project: 029-ai-eng-data-pipeline-design
+branch: feature/data-pipeline-design
+base: ffa52c4839dd15c7503068d73e0e2db347f5a334
+repo_commit: c24942278bd598024358e6ee52e43cd24ad0d932
+items:
+  - id: E01
+    type: repo_file
+    source: data/pipelines/PIPELINE_DESIGN.md
+    captured_at: 2026-11-13T00:15:36Z
+    supports: [R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R25, R28]
+    verifier: tests/pipelines/test_pipeline_design.py
+    location: data/pipelines/PIPELINE_DESIGN.md
+    freshness: CURRENT
+    notes: Diseño completo. 390 líneas.
+  - id: E02
+    type: test_output
+    source: python3 -m pytest tests/pipelines/test_pipeline_design.py -q --tb=short
+    captured_at: 2026-11-13T00:15:36Z
+    supports: [R07, R13, R14, R26, R27]
+    verifier: pytest
+    location: docs/data-pipeline-design/evidence/pytest-design.txt
+    freshness: CURRENT
+    notes: 2 passed.
+  - id: E03
+    type: runtime_output
+    source: git diff --name-only ffa52c4 -- services/telemetry/analysis.py services/api/app/telemetry/router.py services/api/app/telemetry/report.py
+    captured_at: 2026-11-13T00:15:36Z
+    supports: [R06]
+    verifier: git diff
+    location: docs/data-pipeline-design/evidence/untouched-report-path.txt
+    freshness: CURRENT
+    notes: Esos tres paths no cambian.
+  - id: E04
+    type: asset_integrity
+    source: sha256 of source/OFFICIAL_README.md source/OFFICIAL_README.es.md source/learn.json
+    captured_at: 2026-11-13T00:15:36Z
+    supports: [R27]
+    verifier: hashlib.sha256 against PROVENANCE.json
+    location: docs/data-pipeline-design/evidence/source-hashes.txt
+    freshness: CURRENT
+    notes: Tres MATCH.
+not_run:
+  - services/api pytest
+  - jest portal
+  - jest backoffice
+  - playwright portal
+reason: esta entrega no modifica services/telemetry/analysis.py, el endpoint GET /telemetry/report ni uis/

@@ -1,0 +1,36 @@
+# Justificación — 029 diseño del pipeline de desempeño
+
+| ID | Estado | Evidencia |
+| --- | --- | --- |
+| R01 | PASS | `data/pipelines/PIPELINE_DESIGN.md` (390 líneas). Título y secciones en Markdown. |
+| R02 | PASS | `data/pipelines/PIPELINE_DESIGN.md:7` Current State. Envelope en `docs/telemetry/event-schemas.json`, cola en `uis/backoffice/lib/telemetry.ts`, `POST /telemetry/events`, tabla `telemetry_events` y columnas. El informe técnico está en la línea 32: `events_per_day`, `error_rate_by_type`, `latency_by_day`. |
+| R03 | PASS | `data/pipelines/PIPELINE_DESIGN.md:46` Business gap. Laura y Elena, reporte semanal por oficina y programa. El informe técnico no agrupa por `office` ni `programme_id` y no lee un costo. |
+| R04 | PASS | `data/pipelines/PIPELINE_DESIGN.md:54` Extraction. Origen `telemetry_events`, columnas `id`, `timestamp`, `event_type`, `value`, `tags`. Filtro de los cuatro `event_type` y ventana UTC semiabierta. Cadencia de captura continua y lectura los lunes a las 06:00 UTC. |
+| R05 | PASS | `data/pipelines/PIPELINE_DESIGN.md:52`. Una frase: Weekly Office & Programme Performance Report, Laura y Elena, cadencia del lunes, `total_material_cost`, `kits_delivered_count`, `shortage_events_count`, `cost_variance_events_count`, y los cuatro eventos obligatorios. |
+| R06 | PASS | El diseño lo afirma en la línea 3 y en Destination. `evidence/untouched-report-path.txt`: `git diff` de `services/telemetry/analysis.py`, `services/api/app/telemetry/router.py` y `services/api/app/telemetry/report.py` contra `ffa52c4` no lista archivos. `tests/pipelines/test_pipeline_design.py` `test_technical_report_path_is_untouched`. El destino es `reporting.weekly_office_program_performance`. Los endpoints viven en `services/reporting/`. |
+| R07 | PASS | `data/pipelines/PIPELINE_DESIGN.md:197` bloque Mermaid. Subgrafos `extraction`, `transformation` y `load`. Nodos `telemetry_events`, `extract_business_events`, `transform_weekly_office_program`, `load_weekly_office_program_performance`, `reporting.weekly_office_program_performance`. |
+| R08 | PASS | `data/pipelines/PIPELINE_DESIGN.md:122` Updates to existing records. La tabla de hechos rechaza `UPDATE`. El grano se reemplaza con `on conflict (office, programme_id, week_start)` en la línea 109. |
+| R09 | PASS | `data/pipelines/PIPELINE_DESIGN.md:227`. La transacción de hechos hace rollback. La segunda corrida vuelve a calcular la ventana y hace upsert de las mismas claves. No queda una segunda fila por oficina, programa y semana. |
+| R10 | PASS | `data/pipelines/PIPELINE_DESIGN.md:231` Execution log. `started_at` `timestamptz`, `finished_at` `timestamptz`, `records_loaded` `integer`, `status` `text`, `error` `text`, cada uno con su motivo. Hay más campos (`run_id`, `phase`, `records_read`, `records_after_dedup`, `records_skipped`, `detail`). |
+| R11 | PASS | `data/pipelines/PIPELINE_DESIGN.md:253`. Flow `weekly_office_program_performance`. Tasks `extract_business_events`, `transform_weekly_office_program`, `load_weekly_office_program_performance`. Estados Running, Completed y Failed. |
+| R12 | PASS | `data/pipelines/PIPELINE_DESIGN.md:275`. Bloque Secret `nexova-postgres`. Sin URL en el documento. |
+| R13 | PASS | `data/pipelines/PIPELINE_DESIGN.md:138`. `create table reporting.weekly_office_program_performance` con el `unique (office, programme_id, week_start)` del BRIEFING. |
+| R14 | PASS | `data/pipelines/PIPELINE_DESIGN.md:277`. `GET /reporting/pipeline-runs/latest` importa `latest_run`. `POST /reporting/pipeline-runs` importa `run_weekly_office_program_performance`. `GET /reporting/weekly-office-program-performance` importa `query_weekly_office_program_performance`. Módulo `data/pipelines/weekly_office_program.py`. |
+| R15 | PASS | Oficinas `valencia` y `miami`, monedas `EUR` y `USD` sin conversión, `programme_id` incluido `unassigned`, `order_id` como `AssetEntry.id` o `AssetExit.id`, `stock_threshold_triggered` con `fell_below`. `direct_stock_edit_rejected` queda fuera de la v1, como dice el BRIEFING de pipelines. El costo que falta se nombra en la línea 42. |
+| R16 | PASS | `data/pipelines/PIPELINE_DESIGN.md:299`. Clave de sobre `eventId`. Capa de transformación siempre. Capa de ingesta: no insertar de nuevo y responder 200. Guardia extra por (`event_type`, `order_id`). |
+| R17 | PASS | `data/pipelines/PIPELINE_DESIGN.md:307`. 1.412 granos, corte tras 847 upserts, rollback, reejecución con la misma clave. |
+| R18 | PASS | `data/pipelines/PIPELINE_DESIGN.md:313`. `stock_threshold_triggered` guardado a las 23:50 con `timestamp` al mediodía. Manda el `timestamp`. Upsert de reemplazo y `detail` con el valor anterior. |
+| R19 | PASS | `data/pipelines/PIPELINE_DESIGN.md:319`. Fila de `pipeline_runs` como latido. `records_read = 0` con `completed` es ventana vacía. `detail.other_event_rows` separa captura viva de oficina en silencio. Alerta `weekly_office_program_performance_missing_monday_run`. |
+| R20 | PASS | `data/pipelines/PIPELINE_DESIGN.md:332`. `eventId`, `requestId`, `telemetry_events.id`, `run_id` y `computed_at`. El pico de las 09:00 se distingue de un lote de dos ventanas por el `run_id` y la ventana. |
+| R21 | PASS | `data/pipelines/PIPELINE_DESIGN.md:345`. Lunes 12.000 y domingo 800. Se comparan `records_read`, `records_after_dedup`, `distinct_session_id` y `offices_present`. |
+| R22 | PASS | `data/pipelines/PIPELINE_DESIGN.md:358`. Checkpoint `phase`, `window_start`, `window_end`, `run_id`. No se reanuda en el grano 848. `stale_lock` a las dos horas. |
+| R23 | PASS | `data/pipelines/PIPELINE_DESIGN.md:364`. La cola es la de `uis/backoffice/lib/telemetry.ts`, en memoria. `sessionStorage` solo guarda sesión y usuario. No se mueve la cola a `localStorage`. |
+| R24 | PASS | `data/pipelines/PIPELINE_DESIGN.md:370`. Tres reintentos en `deliver()`. `eventId` es la clave. 200 si ya existe, 503 para reintentar, 422 para no reintentar. |
+| R25 | PASS | `data/pipelines/PIPELINE_DESIGN.md:382`. Índice único parcial `pipeline_runs_one_running`. El segundo caller recibe el `run_id` activo y responde 409. Estado Prefect `Completed` con `skipped_locked`. Recuperación con `stale_lock`. |
+| R26 | PASS | `tests/pipelines/test_pipeline_design.py`. `evidence/pytest-design.txt`: `2 passed`. No se relanzó la suite de `services/api` ni Jest. |
+| R27 | PASS | `evidence/source-hashes.txt`: los tres SHA256 de `source/PROVENANCE.json` coinciden. No hay URL de base ni `service_role` en el diseño. El test lo comprueba. No se añaden colaboradores. |
+| R28 | PASS | No hay módulo nuevo de orquestación ni migración aplicada. `total_cost_minor` está especificado en `data/pipelines/PIPELINE_DESIGN.md:42` y no se edita `docs/telemetry/event-schemas.json`. La columna de costo de inventario no existe: el propio esquema de `kit_cost_variance_detected.unit_cost_minor` dice que hoy no hay columna. |
+| R29 | PASS | `c24942278bd598024358e6ee52e43cd24ad0d932` usa `feat: add business performance pipeline design document`. |
+| H01 | HITL_ENVIO_MIGUEL | El enunciado pide compartir la URL con el tech lead. El envío al LMS lo hace Miguel. Esta sesión no envía nada al LMS. |
+| N01 | NO APLICA | No hay UI. No hay lockup, capturas, vídeo, Lighthouse ni `DESIGN-QA.md`. |
+| N02 | NO APLICA | `backfill_weekly_office_program_performance` queda descrito como opcional y sin código. |

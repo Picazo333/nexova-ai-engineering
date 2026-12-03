@@ -1,0 +1,35 @@
+[
+  {
+    "file": "OFFICIAL_README.md",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-design/README.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-design/README.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-design/README.md",
+    "sha256": "4a73ceae3e15bc429f06de54f4862b3c4f2c646f99eefa74132a9242e7fa7652",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-data-pipeline-design",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-design"
+  },
+  {
+    "file": "OFFICIAL_README.es.md",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-design/README.es.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-design/README.es.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-design/README.es.md",
+    "sha256": "2b4db1136d304aa2010f0d4a1930121f8e90ac7a4de9b30db4a9a68d9297dc2f",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-data-pipeline-design",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-design"
+  },
+  {
+    "file": "learn.json",
+    "official_path": "content/projects/ai-eng-milestone-data-pipeline-design/learn.json",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-milestone-data-pipeline-design/learn.json",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-milestone-data-pipeline-design/learn.json",
+    "sha256": "759f194cde9a889dd98f28e11a4169dc454b427b63e3d9c9012065785679699f",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-data-pipeline-design",
+    "syllabus_folder": "ai-eng-milestone-data-pipeline-design"
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "gitpod": true,
+  "title": {
+    "en": "Milestone — Designing a Business Performance Data Pipeline (Part 1 of 3)",
+    "es": "Hito — Diseño de un Pipeline de Desempeño de Negocio (Parte 1 de 3)"
+  },
+  "description": {
+    "en": "Design a new business-performance data pipeline on top of existing telemetry: document current technical-report gap, define purpose from BRIEFING KPIs, diagram extract-transform-load into reporting.business_metrics, specify idempotency and execution log, map Prefect flows/tasks/blocks, and sketch services/reporting endpoints — without changing telemetry_events or GET /telemetry/report.",
+    "es": "Diseña un pipeline nuevo de desempeño de negocio sobre la telemetría existente: documenta la brecha del reporte técnico, define el propósito desde los KPIs del BRIEFING, diagrama extracción-transformación-carga hacia reporting.business_metrics, especifica idempotencia y log de ejecución, mapea flows/tasks/bloques de Prefect, y esboza endpoints en services/reporting/ — sin modificar telemetry_events ni GET /telemetry/report."
+  },
+  "status": "draft",
+  "template_url": "https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo",
+  "slug": "ai-eng-milestone-data-pipeline-design",
+  "coverImage": "workflow.svg",
+  "difficulty": "intermediate",
+  "duration": 3,
+  "technologies": [
+    "architecture",
+    "data-engineering",
+    "etl",
+    "prefect",
+    "backend-design",
+    "technical-documentation"
+  ],
+  "translations": [
+    "es",
+    "en"
+  ],
+  "projectType": "project",
+  "telemetry": {
+    "batch": "https://breathecode.herokuapp.com/v1/assignment/me/telemetry?asset_id=3685"
+  },
+  "solution": "https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-milestone-data-pipeline-design/.learn/solution/README.md",
+  "preview": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/main/content/projects/ai-eng-milestone-data-pipeline-design/.learn/preview.png",
+  "sharing": [
+    {
+      "en": "I just completed Milestone — Designing a Business Performance Data Pipeline (Part 1 of 3) with LearnPack @4GeeksAcademy. Check it out: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-design #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Acabo de completar Hito — Diseño de un Pipeline de Desempeño de Negocio (Parte 1 de 3) con LearnPack @4GeeksAcademy. Mira el proyecto: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-design #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    },
+    {
+      "en": "Built and shipped: Milestone — Designing a Business Performance Data Pipeline (Part 1 of 3). Learning by building with @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-design #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Construido y publicado: Hito — Diseño de un Pipeline de Desempeño de Negocio (Parte 1 de 3). Aprendiendo con proyectos reales en @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-design #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    }
+  ]
+}
