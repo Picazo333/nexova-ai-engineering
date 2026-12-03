@@ -32,3 +32,5 @@ coverage/
 .env
 .env.*
 !.env.example
+data/eval/weekly-office-program-latest.json
+.prefect/

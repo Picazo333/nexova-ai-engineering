@@ -1,0 +1,19 @@
+weekly_office_program_performance
+status: completed
+run_id: 59209dfe-9881-46a0-b6ea-0d057840efe4
+trigger: schedule
+phase: loaded
+window_start: 2026-11-02T00:00:00Z
+window_end: 2026-11-16T00:00:00Z
+started_at: 2026-11-13T00:42:25Z
+finished_at: 2026-11-13T00:42:25Z
+records_read: 16
+records_after_dedup: 12
+records_loaded: 4
+records_skipped: 2
+error: none
+office programme_id week_start currency total_material_cost kits_delivered_count shortage_events_count cost_variance_events_count
+valencia executive-search 2026-11-02 EUR 10.00 0 0 0
+miami b2b-sales 2026-11-09 USD 50.00 1 0 0
+valencia b2b-sales 2026-11-09 EUR 1240.50 1 2 1
+valencia unassigned 2026-11-09 EUR 0.00 1 0 0

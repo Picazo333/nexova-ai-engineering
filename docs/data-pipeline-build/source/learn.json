@@ -1,0 +1,45 @@
+{
+  "gitpod": true,
+  "title": {
+    "en": "Milestone — Implementing a Resilient Business Performance Pipeline (Part 2 of 3)",
+    "es": "Hito — Pipeline de Desempeño de Negocio Resiliente (Parte 2 de 3)"
+  },
+  "description": {
+    "en": "Build a resilient Prefect business-performance pipeline: implement extract-transform-load from telemetry_events into reporting.business_metrics, configure retries caching and partial-failure tolerance, ensure idempotent loads with run metadata, run via python data/pipelines/pipeline.py, and expose status + trigger endpoints in services/reporting/ — without touching GET /telemetry/report.",
+    "es": "Construye un pipeline Prefect de desempeño de negocio resiliente: implementa extracción-transformación-carga desde telemetry_events hacia reporting.business_metrics, configura reintentos, caché y tolerancia a fallos parciales, garantiza cargas idempotentes con metadata de corrida, ejecuta con python data/pipelines/pipeline.py y expone endpoints de estado y disparo en services/reporting/ — sin tocar GET /telemetry/report."
+  },
+  "status": "draft",
+  "template_url": "https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo",
+  "slug": "ai-eng-milestone-data-pipeline-build",
+  "coverImage": "workflow.svg",
+  "difficulty": "intermediate",
+  "duration": 3,
+  "technologies": [
+    "architecture",
+    "data-engineering",
+    "etl",
+    "prefect",
+    "fastapi",
+    "backend-design"
+  ],
+  "translations": [
+    "es",
+    "en"
+  ],
+  "projectType": "project",
+  "telemetry": {
+    "batch": "https://breathecode.herokuapp.com/v1/assignment/me/telemetry?asset_id=3687"
+  },
+  "solution": "https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-milestone-data-pipeline-build/.learn/solution/README.md",
+  "preview": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/main/content/projects/ai-eng-milestone-data-pipeline-build/.learn/preview.png",
+  "sharing": [
+    {
+      "en": "I just completed Milestone — Implementing a Resilient Business Performance Pipeline (Part 2 of 3) with LearnPack @4GeeksAcademy. Check it out: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-build #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Acabo de completar Hito — Pipeline de Desempeño de Negocio Resiliente (Parte 2 de 3) con LearnPack @4GeeksAcademy. Mira el proyecto: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-build #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    },
+    {
+      "en": "Built and shipped: Milestone — Implementing a Resilient Business Performance Pipeline (Part 2 of 3). Learning by building with @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-build #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Construido y publicado: Hito — Pipeline de Desempeño de Negocio Resiliente (Parte 2 de 3). Aprendiendo con proyectos reales en @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-build #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    }
+  ]
+}

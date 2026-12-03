@@ -1,0 +1,12 @@
+00:42:14.732 | INFO    | prefect - Starting temporary server on [url]
+See [url] for more information on running a dedicated Prefect server.
+00:42:18.133 | INFO    | Flow run 'gray-eel' - Beginning flow run 'gray-eel' for flow 'weekly_office_program_performance'
+00:42:18.215 | INFO    | Task run 'claim_pipeline_run-4bd' - Finished in state Completed()
+00:42:18.236 | INFO    | Task run 'extract_business_events-e78' - Finished in state Completed()
+00:42:18.264 | INFO    | Task run 'transform_weekly_office_program-0af' - Finished in state Completed()
+00:42:18.276 | INFO    | Task run 'mark_transformed-600' - Finished in state Completed()
+00:42:18.307 | INFO    | Task run 'load_weekly_office_program_performance-f86' - Finished in state Completed()
+00:42:18.311 | INFO    | Task run 'write_eval_snapshot-65d' - Finished in state Completed()
+00:42:18.322 | INFO    | Task run 'note_optional_eval-f8b' - Finished in state Completed()
+00:42:19.154 | INFO    | Flow run 'gray-eel' - Finished in state Completed()
+00:42:19.173 | INFO    | prefect - Stopping temporary server on [url]

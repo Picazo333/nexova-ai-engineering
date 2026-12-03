@@ -1,0 +1,101 @@
+project: 030-ai-eng-data-pipeline-build
+branch: feature/data-pipeline-build
+base: bc6c9022b8cb7a905592c3f9b116810bdab275e6
+repo_commit: ca895dd718d27c854c580a8981aeafdaf292dc7c
+items:
+  - id: E01
+    type: repo_file
+    source: data/pipelines/pipeline.py
+    captured_at: 2026-11-13T00:42:25Z
+    supports: [R01, R08, R09]
+    verifier: test_cli_runs_the_flow
+    location: data/pipelines/pipeline.py
+    freshness: CURRENT
+    notes: El script invoca el flow. El recibo es evidence/pipeline-run.txt.
+  - id: E02
+    type: repo_file
+    source: data/pipelines/weekly_office_program.py
+    captured_at: 2026-11-13T00:42:25Z
+    supports: [R01, R02, R03, R04, R05, R06, R07, R15]
+    verifier: pytest
+    location: data/pipelines/weekly_office_program.py
+    freshness: CURRENT
+    notes: Flow y tasks.
+  - id: E03
+    type: repo_file
+    source: services/reporting/sql/001_reporting.sql
+    captured_at: 2026-11-13T00:42:25Z
+    supports: [R06, R07, R16]
+    verifier: psql via la corrida
+    location: services/reporting/sql/001_reporting.sql
+    freshness: CURRENT
+    notes: Esquema reporting y las dos tablas.
+  - id: E04
+    type: test_output
+    source: services/api/.venv/bin/python -m pytest tests/pipelines/test_weekly_office_program.py tests/pipelines/test_reporting_api.py -q --tb=line
+    captured_at: 2026-11-13T00:42:00Z
+    supports: [R02, R03, R04, R05, R06, R07, R08, R10, R11, R12, R13, R14, R15, R18, R20]
+    verifier: pytest
+    location: docs/data-pipeline-build/evidence/pytest.txt
+    freshness: CURRENT
+    notes: 17 passed.
+  - id: E05
+    type: runtime_output
+    source: services/api/.venv/bin/python data/pipelines/pipeline.py
+    captured_at: 2026-11-13T00:42:18Z
+    supports: [R08, R14]
+    verifier: exit 0
+    location: docs/data-pipeline-build/evidence/pipeline-run.txt
+    freshness: CURRENT
+    notes: status completed. records_loaded 4. Valencia b2b-sales 1240.50 EUR.
+  - id: E06
+    type: runtime_output
+    source: segunda ejecución del mismo comando
+    captured_at: 2026-11-13T00:42:25Z
+    supports: [R06]
+    verifier: count de granos
+    location: docs/data-pipeline-build/evidence/pipeline-run-second.txt
+    freshness: CURRENT
+    notes: Segunda corrida completed. run-metadata.json sigue en 4 granos.
+  - id: E07
+    type: runtime_output
+    source: SELECT de reporting.pipeline_runs y reporting.weekly_office_program_performance
+    captured_at: 2026-11-13T00:42:25Z
+    supports: [R06, R07, R14]
+    verifier: sqlalchemy
+    location: docs/data-pipeline-build/evidence/run-metadata.json
+    freshness: CURRENT
+    notes: Dos runs completed y cuatro granos. Sin URI.
+  - id: E08
+    type: runtime_output
+    source: git diff --name-only bc6c902 -- services/telemetry/analysis.py services/api/app/telemetry/analysis.py services/api/app/telemetry/report.py services/api/app/telemetry/router.py
+    captured_at: 2026-11-13T00:42:00Z
+    supports: [R10]
+    verifier: git diff
+    location: docs/data-pipeline-build/evidence/untouched-report-path.txt
+    freshness: CURRENT
+    notes: Sin diferencias.
+  - id: E09
+    type: asset_integrity
+    source: sha256 of source/OFFICIAL_README.md source/OFFICIAL_README.es.md source/learn.json
+    captured_at: 2026-11-13T00:42:00Z
+    supports: [R19]
+    verifier: hashlib.sha256 against PROVENANCE.json
+    location: docs/data-pipeline-build/evidence/source-hashes.txt
+    freshness: CURRENT
+    notes: Tres MATCH.
+  - id: E10
+    type: runtime_output
+    source: log del servidor efímero de Prefect durante la corrida
+    captured_at: 2026-11-13T00:42:18Z
+    supports: [R01, R17]
+    verifier: lectura del stderr
+    location: docs/data-pipeline-build/evidence/pipeline-run-prefect.txt
+    freshness: CURRENT
+    notes: Las URLs del log se sustituyeron por [url]. No es Prefect Cloud.
+not_run:
+  - services/api pytest completo
+  - jest portal
+  - jest backoffice
+  - playwright portal
+reason: esta entrega no modifica services/telemetry/analysis.py, el endpoint GET /telemetry/report ni uis/

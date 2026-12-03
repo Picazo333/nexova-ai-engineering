@@ -1,0 +1,2 @@
+git diff --name-only bc6c902 -- services/telemetry/analysis.py services/api/app/telemetry/analysis.py services/api/app/telemetry/report.py services/api/app/telemetry/router.py
+(sin diferencias)

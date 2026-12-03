@@ -10,5 +10,15 @@ Each subfolder or file under `data/pipelines/` should represent **one pipeline o
 ## Sales forecast
 
 The sales-forecast project keeps its importable code in [`/pipelines`](../../pipelines) and its entry point in [`/scripts/train_sales_forecast.py`](../../scripts/train_sales_forecast.py), because the assignment asks for unit tests in `tests/pipelines/` and a training script in `scripts/`. This folder stays the monorepo slot for other ETL jobs.
+## Weekly office and programme performance
+
+`pipeline.py` runs `weekly_office_program_performance`. The schedule is cron `0 6 * * 1` UTC.
+
+```bash
+python data/pipelines/pipeline.py
+python data/pipelines/pipeline.py --week-start 2026-11-09
+```
+
+The connection is the Prefect Secret block `nexova-postgres`, or `DATABASE_URL` when that block is absent. The URL is not stored in this repository. Design: [PIPELINE_DESIGN.md](./PIPELINE_DESIGN.md).
 
 > _Spanish version: [README.es.md](./README.es.md)._

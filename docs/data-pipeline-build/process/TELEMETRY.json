@@ -1,0 +1,55 @@
+{
+  "project": "030-ai-eng-data-pipeline-build",
+  "started_at": "2026-11-13T00:18:00Z",
+  "finished_at": "2026-11-13T00:44:00Z",
+  "timezone": "UTC",
+  "eval_repair_iterations": 4,
+  "repairs": [
+    {
+      "criterion": "R08",
+      "failure": "Prefect 3.8 pasa min_items a fastapi.Body. FastAPI 0.162 ya no acepta ese argumento y el servidor efímero sale con código 1.",
+      "repair": "data/pipelines/fastapi_compat.py y sitecustomize.py aceptan la palabra clave solo en fastapi.Body. fastapi.params.Body no se sustituye, para no romper los ficheros de /api/incidents/analyze."
+    },
+    {
+      "criterion": "R15",
+      "failure": "El test del bloque nexova-postgres no veía PREFECT_API_URL en el entorno. El harness lo deja en los settings de Prefect.",
+      "repair": "resolve_database_url lee el entorno y, si la variable no está, el setting PREFECT_API_URL."
+    },
+    {
+      "criterion": "R18",
+      "failure": "GET /reporting/pipeline-runs/latest respondía 404 sin DATABASE_URL porque el setting del harness seguía apuntando al bloque creado por otro test.",
+      "repair": "Si PREFECT_API_URL está en el entorno y viene vacía, no se consulta el bloque."
+    },
+    {
+      "criterion": "R20",
+      "failure": "import tests chocaba con services/api/tests, que está en el path del paquete instalado.",
+      "repair": "El cargador de la semilla pasó a data/pipelines/local_seed.py. El flow no lo llama."
+    }
+  ],
+  "not_repaired_on_purpose": [
+    "No se añade total_cost_minor al esquema de captura.",
+    "No se ejecuta contra Supabase. H02 queda BLOCKED_HITL.",
+    "No se relanzó la suite completa de services/api, Jest ni Playwright.",
+    "No hay envío al LMS ni merge."
+  ],
+  "commands": [
+    "services/api/.venv/bin/python -m pytest tests/pipelines/test_weekly_office_program.py tests/pipelines/test_reporting_api.py -q --tb=line",
+    "services/api/.venv/bin/python data/pipelines/pipeline.py"
+  ],
+  "results": {
+    "pytest": "17 passed",
+    "cli": "exit 0, status completed, records_loaded 4, second run still 4 grains"
+  },
+  "tokens_used": null,
+  "tokens_unmeasurable_reason": "Este runtime no expone un contador de tokens de la sesión.",
+  "tokens_proxy": {
+    "started_at": "2026-11-13T00:18:00Z",
+    "checked_at": "2026-11-13T00:42:25Z",
+    "pytest_seconds": 33.1,
+    "new_test_files": [
+      "tests/pipelines/test_weekly_office_program.py",
+      "tests/pipelines/test_reporting_api.py"
+    ]
+  },
+  "comparison_to_estimate": "No hubo una estimación de tokens previa. El alcance se quedó en el flow, la migración reporting, los tres endpoints y los tests de esa superficie. La base feature/data-pipeline-design siguió en bc6c902."
+}

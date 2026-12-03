@@ -388,3 +388,14 @@ What we observe: `GET /reporting/pipeline-runs/latest` shows one `running` row, 
 How the overlap is avoided: the partial unique index `pipeline_runs_one_running` on `(pipeline_name) WHERE status = 'running'`. The second caller catches the unique violation, does not open a fact transaction, and returns the active `run_id`. The HTTP trigger responds `409`. The Prefect state of the second flow is `Completed` with result `skipped_locked`, so a Monday page is not raised for a lock that did its job. The cron at 06:00 UTC and a click at 06:05 UTC behave the same way as a 02:00 cron and a 02:05 click.
 
 How we recover: if the winner dies, its row stays `running` until the two-hour stale rule sets `error = stale_lock` and `status = failed`. The next caller can then insert a new `running` row. Two fact transactions for the same pipeline never commit together, so the upsert cannot race.
+
+## Run
+
+The schedule is unchanged: cron `0 6 * * 1`, timezone `UTC`. The Monday run reads the closed ISO week and the ISO week that starts that Monday.
+
+```bash
+python data/pipelines/pipeline.py
+python data/pipelines/pipeline.py --week-start 2026-11-09
+```
+
+`data/pipelines/pipeline.py` calls `run_weekly_office_program_performance`. The database URL is the Prefect Secret block `nexova-postgres`. When that block is not configured, the process reads `DATABASE_URL` from the environment. The URL is not stored in this repository. There is no Prefect Cloud deployment. The migration is `services/reporting/sql/001_reporting.sql`. The transform used by the tasks is `data/process/weekly_office_program.py`.
