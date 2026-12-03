@@ -9,7 +9,7 @@ export function TelemetryStatus() {
   if (process.env.NODE_ENV !== "development") return null;
   const counts = `${snap.queued} en cola · ${snap.sent} enviados`;
   return (
-    <p className="telemetry-status" role="status" aria-live="polite" data-testid="telemetry-status">
+    <p className="telemetry-status" data-brand="nexova-site" role="status" aria-live="polite" data-testid="telemetry-status">
       {snap.phase === "loading" ? <span>Enviando el lote de telemetría… </span> : null}
       {snap.phase === "empty" ? <span>Telemetría de desarrollo: sin eventos en esta sesión.</span> : null}
       {snap.phase === "error" ? (

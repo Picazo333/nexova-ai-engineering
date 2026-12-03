@@ -34,7 +34,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
 
   if (!trimmed) {
     return (
-      <>
+      <div className="marca-sitio" data-brand="nexova-site">
         <PublicBar />
         <main id="contenido">
           <div className="wrap">
@@ -50,7 +50,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
             </div>
           </div>
         </main>
-      </>
+      </div>
     );
   }
 
@@ -88,7 +88,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
   }
 
   return (
-    <>
+    <div className="marca-sitio" data-brand="nexova-site">
       <PublicBar />
       <main id="contenido">
         <div className="wrap">
@@ -157,6 +157,6 @@ export function ResetPasswordScreen({ token }: { token: string }) {
           )}
         </div>
       </main>
-    </>
+    </div>
   );
 }

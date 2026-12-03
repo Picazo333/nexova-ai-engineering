@@ -5,6 +5,7 @@ import { MotionPref } from "@/components/MotionPref";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import "./globals.css";
+import "./telemetria-marca-sitio.css";
 
 export const metadata: Metadata = {
   title: "Panel interno · Nexova",
