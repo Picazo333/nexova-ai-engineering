@@ -69,7 +69,7 @@ function ChangeForm({ email }: { email: string }) {
   }
 
   return (
-    <>
+    <div className="marca-sitio" data-brand="nexova-site">
       <h1>Cambiar la contraseña</h1>
       <p className="lead">
         La contraseña de <strong>{email}</strong> cambia en esta sesión. Hace falta la actual.
@@ -148,6 +148,6 @@ function ChangeForm({ email }: { email: string }) {
           <a href="/account/profile">Volver al perfil</a>
         </p>
       </form>
-    </>
+    </div>
   );
 }

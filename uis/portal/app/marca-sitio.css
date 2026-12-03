@@ -1,0 +1,61 @@
+/*
+  Reconstrucción del frontend (orden de Miguel del 16 nov 2026), solo para la actividad 33
+  (ai-eng-user-authentication-restore): pantallas de recuperar, restablecer y cambiar contraseña.
+  Base visual: la página pública de la actividad 8 (index.html de este repo, assets/css/site.source.css).
+  El lockup de colaboración del pie (4Geeks × Divinivid) no se toca.
+  Alcance: solo los elementos dentro de [data-brand="nexova-site"]. Las pantallas de actividades ya
+  entregadas (login, registro, incidentes, proveedores) no cambian.
+*/
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-wght.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+
+[data-brand="nexova-site"] {
+  /* Paleta del sitio público (actividad 8). Contrastes AA verificados sobre marfil claro. */
+  --color-canvas: #FAF5EC;        /* marfil claro */
+  --color-surface: #FFFDF9;       /* blanco cálido */
+  --color-ink: #0E2A4A;           /* tinta: 13.35:1 */
+  --color-muted: #6B5E4E;         /* mineral: 5.8:1 */
+  --color-border: #8C7B64;        /* borde de control: 4.03:1 */
+  --color-subtle: #F3E9DB;        /* marfil */
+  --color-action: #9A4324;        /* terracota 700: texto blanco 6.56:1 */
+  --color-on-action: #FFFFFF;
+  --color-action-hover: #7A3519;
+  --color-action-pressed: #632B14;
+  --color-selected: #F3E9DB;
+  --color-focus: #0E2A4A;
+  --color-danger: #A1321F;
+  --color-success: #2F5D3A;
+  --color-link: #9A4324;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --weight-display: 500;
+
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+[data-brand="nexova-site"]:has(> main) {
+  min-height: 100dvh;
+}
+
+[data-brand="nexova-site"] h1 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.015em;
+}
+
+[data-brand="nexova-site"] .panel {
+  border-color: var(--color-subtle);
+  box-shadow: 0 1px 0 rgba(14, 42, 74, 0.04), 0 12px 32px -20px rgba(14, 42, 74, 0.28);
+}
+
+[data-brand="nexova-site"] a {
+  color: var(--color-link);
+}
+
+[data-brand="nexova-site"] :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

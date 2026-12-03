@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FooterLockup } from "@/components/FooterLockup";
 import { MotionPref } from "@/components/MotionPref";
 import "./globals.css";
+import "./marca-sitio.css";
 
 export const metadata: Metadata = {
   title: {

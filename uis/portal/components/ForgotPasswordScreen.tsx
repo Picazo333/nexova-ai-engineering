@@ -56,7 +56,7 @@ export function ForgotPasswordScreen() {
   }
 
   return (
-    <>
+    <div className="marca-sitio" data-brand="nexova-site">
       <PublicBar />
       <main id="contenido">
         <div className="wrap">
@@ -113,6 +113,6 @@ export function ForgotPasswordScreen() {
           </form>
         </div>
       </main>
-    </>
+    </div>
   );
 }
