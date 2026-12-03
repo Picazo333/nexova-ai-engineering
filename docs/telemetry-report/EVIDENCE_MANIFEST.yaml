@@ -1,0 +1,22 @@
+project: 028-ai-eng-telemetry-report
+branch: feature/telemetry-report
+base: df0f5988c03b0af75ca69ec453ab8603719a1859
+files:
+  - path: docs/telemetry-report/evidence/post-events.json
+    proves: POST /telemetry/events guardó 26 y rechazó 0
+  - path: docs/telemetry-report/evidence/report-sample.json
+    proves: GET /telemetry/report con datos reales y la ventana de 7 días pedida
+  - path: docs/telemetry-report/evidence/row-count.txt
+    proves: 26 filas en Postgres local, con niveles info, warn y error
+  - path: docs/telemetry-report/evidence/pytest-report.txt
+    proves: 5 tests nuevos del informe
+  - path: docs/telemetry-report/evidence/pytest-api.txt
+    proves: pytest de services/api, 201 passed
+  - path: docs/telemetry-report/evidence/validate-schemas.txt
+    proves: validador del catálogo, 300 pass y 0 fail
+not_run:
+  - jest portal
+  - jest backoffice
+  - playwright portal
+  - pytest de la raíz
+reason: esta entrega no modifica uis/ ni tests/ de la raíz

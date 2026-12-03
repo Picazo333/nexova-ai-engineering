@@ -1,0 +1,33 @@
+{
+  "project": "028-ai-eng-telemetry-report",
+  "started_at": "2026-11-12T21:45:00Z",
+  "finished_at": "2026-11-12T21:50:43Z",
+  "timezone": "UTC",
+  "eval_repair_iterations": 1,
+  "repairs": [
+    "GET /telemetry/report sin base respondía 503, pero el cuerpo público de un 5xx no repite detail. El test espera el mensaje de catálogo y comprueba que no aparece la URI."
+  ],
+  "not_repaired_on_purpose": [
+    "No hay dashboard ni auth_failure_rate. Quedaron fuera del alcance mínimo.",
+    "La tabla no se lee en Supabase.",
+    "No se toca .github/workflows.",
+    "No hay push al repo público, ni PR, ni merge, ni envío al LMS."
+  ],
+  "commands": [
+    "cd services/api && uv run pytest tests/test_telemetry_report.py",
+    "cd services/api && uv run pytest",
+    "services/api/.venv/bin/python docs/telemetry/validate_event_schemas.py",
+    "curl POST /telemetry/events y GET /telemetry/report contra uvicorn en nexova_report"
+  ],
+  "results": {
+    "report_pytest": "5 passed",
+    "api_pytest": "201 passed",
+    "schema_validator": "300 pass, 0 fail",
+    "http_batch": "received=26 stored=26 rejected=0",
+    "postgres_rows": 26,
+    "report_volume_sum_inside_window": 24
+  },
+  "tokens_used": null,
+  "tokens_unmeasurable_reason": "Este runtime no expone un contador de tokens de la sesión.",
+  "comparison_to_estimate": "No hubo una estimación de tokens previa. El alcance se recortó a pipeline, endpoint y caché. La base feature/telemetry-storage siguió en df0f598. Cierre de suites a 2026-11-12T21:50:43Z."
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "file": "OFFICIAL_README.md",
+    "official_path": "content/projects/ai-eng-telemetry-report/README.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-telemetry-report/README.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-telemetry-report/README.md",
+    "sha256": "74a56b8540a9bdf972ce14f82973a441e3314ceedffb499b8532bc8e3a81ee00",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-telemetry-report",
+    "syllabus_folder": "ai-eng-telemetry-report"
+  },
+  {
+    "file": "OFFICIAL_README.es.md",
+    "official_path": "content/projects/ai-eng-telemetry-report/README.es.md",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-telemetry-report/README.es.md",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-telemetry-report/README.es.md",
+    "sha256": "7fb95e1e96a007e387b9d9666357898ba598e9a90532f24cfc843ca972cb9d66",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-telemetry-report",
+    "syllabus_folder": "ai-eng-telemetry-report"
+  },
+  {
+    "file": "learn.json",
+    "official_path": "content/projects/ai-eng-telemetry-report/learn.json",
+    "resource_uri": "repo://4GeeksAcademy/ai-engineering-syllabus/sha/fd2da034894ba93ba738559280ccde074ab1d953/contents/content/projects/ai-eng-telemetry-report/learn.json",
+    "download_url": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/fd2da034894ba93ba738559280ccde074ab1d953/content/projects/ai-eng-telemetry-report/learn.json",
+    "sha256": "9483a850eb9cdd3f131e26cda9f746a15e42496c1815582ba799d669195c9904",
+    "method": "curl_raw_githubusercontent",
+    "fetched_at": "2026-11-06 America/Mexico_City",
+    "registry_slug": "ai-eng-telemetry-report",
+    "syllabus_folder": "ai-eng-telemetry-report"
+  }
+]
