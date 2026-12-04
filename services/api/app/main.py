@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import html
+import importlib.util
 import logging
 import os
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -43,13 +45,28 @@ from app.routers.users import router as users_router
 from app.telemetry.router import router as telemetry_router
 from routes.suppliers import router as suppliers_router
 
+
+def _load_reporting_router():
+    """services/reporting/router.py. The pipeline stays in data/pipelines."""
+    path = Path(__file__).resolve().parents[2] / "reporting" / "router.py"
+    spec = importlib.util.spec_from_file_location("nexova_reporting_router", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.router
+
+
+reporting_router = _load_reporting_router()
+
 KNOWLEDGE_UI = Path(__file__).resolve().parents[3] / "uis" / "knowledge-query"
 AGENT_UI = Path(__file__).resolve().parents[3] / "uis" / "agent-compare"
 
 logger = logging.getLogger("nexova.api")
 timing_logger = logging.getLogger("api.timing")
 
-API_ROOTS = ("/api/", "/users", "/auth", "/profiles", "/agent", "/inventory", "/telemetry")
+API_ROOTS = ("/api/", "/users", "/auth", "/profiles", "/agent", "/inventory", "/telemetry", "/reporting")
 
 
 @asynccontextmanager
@@ -143,6 +160,7 @@ def create_app() -> FastAPI:
     app.include_router(agent_router)
     app.include_router(inventory_router)
     app.include_router(telemetry_router)
+    app.include_router(reporting_router)
     app.mount("/ui", StaticFiles(directory=KNOWLEDGE_UI), name="knowledge-ui")
     app.mount("/css", StaticFiles(directory=BACKOFFICE_DIR / "css"), name="css")
     app.mount("/js", StaticFiles(directory=BACKOFFICE_DIR / "js"), name="js")

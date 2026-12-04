@@ -10,3 +10,13 @@ Cada subcarpeta o archivo dentro de `data/pipelines/` debe representar **un pipe
 ## Pronóstico de ventas
 
 El código importable de este pronóstico está en [`/pipelines`](../../pipelines) y el script de entrenamiento en [`/scripts/train_sales_forecast.py`](../../scripts/train_sales_forecast.py). El enunciado pide las pruebas en `tests/pipelines/` y el script en `scripts/`. Esta carpeta sigue siendo el sitio del monorepo para otros ETL.
+## Desempeño semanal por oficina y programa
+
+`pipeline.py` ejecuta `weekly_office_program_performance`. La cadencia es cron `0 6 * * 1` UTC.
+
+```bash
+python data/pipelines/pipeline.py
+python data/pipelines/pipeline.py --week-start 2026-11-09
+```
+
+La conexión es el bloque Secret de Prefect `nexova-postgres`, o `DATABASE_URL` si ese bloque no está. La URL no se guarda en este repositorio. Diseño: [PIPELINE_DESIGN.md](./PIPELINE_DESIGN.md).

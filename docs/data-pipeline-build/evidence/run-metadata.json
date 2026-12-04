@@ -1,0 +1,81 @@
+{
+  "runs": [
+    {
+      "run_id": "1e4dcfd4-baaa-4ae2-8436-7746d2037c55",
+      "trigger": "schedule",
+      "status": "completed",
+      "phase": "loaded",
+      "window_start": "2026-11-02 00:00:00+00",
+      "window_end": "2026-11-16 00:00:00+00",
+      "started_at": "2026-11-13 00:42:18.213699+00",
+      "finished_at": "2026-11-13 00:42:18.297075+00",
+      "records_read": 16,
+      "records_after_dedup": 12,
+      "records_loaded": 4,
+      "records_skipped": 2,
+      "error": null
+    },
+    {
+      "run_id": "59209dfe-9881-46a0-b6ea-0d057840efe4",
+      "trigger": "schedule",
+      "status": "completed",
+      "phase": "loaded",
+      "window_start": "2026-11-02 00:00:00+00",
+      "window_end": "2026-11-16 00:00:00+00",
+      "started_at": "2026-11-13 00:42:25.293064+00",
+      "finished_at": "2026-11-13 00:42:25.354534+00",
+      "records_read": 16,
+      "records_after_dedup": 12,
+      "records_loaded": 4,
+      "records_skipped": 2,
+      "error": null
+    }
+  ],
+  "grains": [
+    {
+      "id": "40f9417b-62f1-40db-958a-e94a7b712630",
+      "office": "valencia",
+      "programme_id": "executive-search",
+      "week_start": "2026-11-02",
+      "total_material_cost": "10.00",
+      "kits_delivered_count": 0,
+      "shortage_events_count": 0,
+      "cost_variance_events_count": 0,
+      "currency": "EUR"
+    },
+    {
+      "id": "db674d14-5691-4c6a-ac6f-38dc3f67e801",
+      "office": "miami",
+      "programme_id": "b2b-sales",
+      "week_start": "2026-11-09",
+      "total_material_cost": "50.00",
+      "kits_delivered_count": 1,
+      "shortage_events_count": 0,
+      "cost_variance_events_count": 0,
+      "currency": "USD"
+    },
+    {
+      "id": "0d2d52b3-8c83-4e2c-b7da-2ff34aef5e79",
+      "office": "valencia",
+      "programme_id": "b2b-sales",
+      "week_start": "2026-11-09",
+      "total_material_cost": "1240.50",
+      "kits_delivered_count": 1,
+      "shortage_events_count": 2,
+      "cost_variance_events_count": 1,
+      "currency": "EUR"
+    },
+    {
+      "id": "952b8412-b547-489e-9b95-df55dbee5fb7",
+      "office": "valencia",
+      "programme_id": "unassigned",
+      "week_start": "2026-11-09",
+      "total_material_cost": "0.00",
+      "kits_delivered_count": 1,
+      "shortage_events_count": 0,
+      "cost_variance_events_count": 0,
+      "currency": "EUR"
+    }
+  ],
+  "grain_row_count_after_two_runs": 4
+}
