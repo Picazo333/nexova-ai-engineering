@@ -1,0 +1,41 @@
+{
+  "gitpod": true,
+  "title": {
+    "en": "Company's Telemetry – Technical Report",
+    "es": "Telemetría de tu compañía – Reporte técnico"
+  },
+  "description": {
+    "en": "Build a technical/operational Pandas pipeline over telemetry_events: at least three metric functions (volume, errors, latency — not business KPIs), load SQL → refine Pandas → datetime → groupby → aggregate, GET /telemetry/report with period and metrics JSON, 60-second in-memory cache, optional auth_failure_rate and minimal visual dashboard.",
+    "es": "Construye un pipeline técnico/operacional con Pandas sobre telemetry_events: al menos tres funciones de métrica (volumen, errores, latencia — no KPIs de negocio), cargar SQL → refinar Pandas → datetime → groupby → agregar, GET /telemetry/report con JSON de period y metrics, caché en memoria 60s, auth_failure_rate y dashboard visual opcional."
+  },
+  "status": "draft",
+  "template_url": "https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo",
+  "slug": "ai-eng-telemetry-report",
+  "difficulty": "intermediate",
+  "duration": 2,
+  "technologies": [
+    "fastapi",
+    "pandas",
+    "supabase",
+    "postgresql",
+    "telemetry",
+    "data-analysis"
+  ],
+  "translations": ["es", "en"],
+  "projectType": "project",
+  "telemetry": {
+    "batch": "https://breathecode.herokuapp.com/v1/assignment/me/telemetry?asset_id=3672"
+  },
+  "solution": "https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-telemetry-report/.learn/solution/README.md",
+  "preview": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/main/content/projects/ai-eng-telemetry-report/.learn/preview.png",
+  "sharing": [
+    {
+      "en": "I just completed Company's Telemetry – Technical Report with LearnPack @4GeeksAcademy. Check it out: https://github.com/4GeeksAcademy/ai-engineering-syllabus/tree/main/content/projects/ai-eng-telemetry-report #AIEngineering #LearnPack #4GeeksAcademy #fastapi #pandas #supabase #telemetry",
+      "es": "Acabo de completar Telemetría de tu compañía – Reporte técnico con LearnPack @4GeeksAcademy. Mira el proyecto: https://github.com/4GeeksAcademy/ai-engineering-syllabus/tree/main/content/projects/ai-eng-telemetry-report #AIEngineering #LearnPack #4GeeksAcademy #fastapi #pandas #supabase #telemetry"
+    },
+    {
+      "en": "Built and shipped: Company's Telemetry – Technical Report. Learning by building with @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-engineering-syllabus/tree/main/content/projects/ai-eng-telemetry-report #AIEngineering #LearnPack #4GeeksAcademy #fastapi #pandas #supabase #telemetry",
+      "es": "Construido y publicado: Telemetría de tu compañía – Reporte técnico. Aprendiendo con proyectos reales en @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-engineering-syllabus/tree/main/content/projects/ai-eng-telemetry-report #AIEngineering #LearnPack #4GeeksAcademy #fastapi #pandas #supabase #telemetry"
+    }
+  ]
+}

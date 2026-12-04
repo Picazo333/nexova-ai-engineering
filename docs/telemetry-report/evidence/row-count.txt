@@ -1,0 +1,19 @@
+ rows 
+------
+   26
+(1 row)
+
+         event_type          | level | count 
+-----------------------------+-------+-------
+ api_latency_recorded        | warn  |     6
+ api_response_failed         | error |     3
+ credential_rejected         | warn  |     1
+ frontend_exception_recorded | error |     2
+ inbound_order_created       | info  |     1
+ login_failed                | warn  |     5
+ login_succeeded             | info  |     4
+ outbound_order_created      | info  |     1
+ page_load_recorded          | info  |     2
+ section_viewed              | info  |     1
+(10 rows)
+
