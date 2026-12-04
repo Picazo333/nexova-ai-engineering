@@ -1,0 +1,30 @@
+{
+  "project": "029-ai-eng-data-pipeline-design",
+  "started_at": "2026-11-13T00:12:46Z",
+  "finished_at": "2026-11-13T00:16:30Z",
+  "timezone": "UTC",
+  "eval_repair_iterations": 1,
+  "repairs": [],
+  "not_repaired_on_purpose": [
+    "No se añade total_cost_minor al esquema de captura: no hay columna de costo en inventario y esta parte es el diseño.",
+    "No hay código de Prefect ni migración.",
+    "No se relanzó la suite de services/api, Jest ni Playwright.",
+    "No hay envío al LMS."
+  ],
+  "commands": [
+    "python3 tests/pipelines/test_pipeline_design.py",
+    "python3 -m pytest tests/pipelines/test_pipeline_design.py -q --tb=short"
+  ],
+  "results": {
+    "pytest": "2 passed"
+  },
+  "tokens_used": null,
+  "tokens_unmeasurable_reason": "Este runtime no expone un contador de tokens de la sesión.",
+  "tokens_proxy": {
+    "design_lines": 390,
+    "test_lines": 140,
+    "started_at": "2026-11-13T00:12:46Z",
+    "checked_at": "2026-11-13T00:15:36Z"
+  },
+  "comparison_to_estimate": "No hubo una estimación de tokens previa. El alcance se quedó en el diseño, la rúbrica y un pytest del documento. La base feature/telemetry-report siguió en ffa52c4."
+}
