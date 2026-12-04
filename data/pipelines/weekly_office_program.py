@@ -31,9 +31,13 @@ from data.pipelines.db import (
 )
 from data.process.weekly_office_program import (
     BUSINESS_EVENT_TYPES,
+    cost_variance_events_count as compute_cost_variance_events_count,
+    kits_delivered_count as compute_kits_delivered_count,
     parse_now,
     parse_week_start,
     resolve_window,
+    shortage_events_count as compute_shortage_events_count,
+    total_material_cost as compute_total_material_cost,
     transform_weekly_office_program as transform_records,
 )
 
@@ -97,6 +101,30 @@ def extract_business_events(window_start: str, window_end: str) -> dict[str, Any
 def transform_weekly_office_program(extracted: dict[str, Any]) -> dict[str, Any]:
     """Dedup and aggregate. The cache key and the one-hour TTL are on the task."""
     return transform_records(list(extracted.get("records") or []))
+
+
+@task(name="total_material_cost")
+def total_material_cost(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Material Cost per Office/Programme from in-memory telemetry rows."""
+    return compute_total_material_cost(records)
+
+
+@task(name="kits_delivered_count")
+def kits_delivered_count(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Kits Delivered from in-memory telemetry rows."""
+    return compute_kits_delivered_count(records)
+
+
+@task(name="shortage_events_count")
+def shortage_events_count(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Shortage Frequency from in-memory telemetry rows."""
+    return compute_shortage_events_count(records)
+
+
+@task(name="cost_variance_events_count")
+def cost_variance_events_count(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Cost Variance Frequency from in-memory telemetry rows."""
+    return compute_cost_variance_events_count(records)
 
 
 @task(
@@ -266,6 +294,84 @@ def write_eval_snapshot(payload: dict[str, Any]) -> str:
     return _write_eval_file(payload)
 
 
+@flow(name="extract_weekly_office_program_events")
+def extract_weekly_office_program_events(window_start: str, window_end: str) -> dict[str, Any]:
+    """Read telemetry_events for the window. The bounds are the only input."""
+    return extract_business_events(window_start, window_end)
+
+
+@flow(name="transform_weekly_office_program_kpis")
+def transform_weekly_office_program_kpis(extracted: dict[str, Any]) -> dict[str, Any]:
+    """Compute the four briefing KPIs. The extract payload is the only input."""
+    if not isinstance(extracted, dict):
+        extracted = {"records": []}
+    records = list(extracted.get("records") or [])
+    costs = total_material_cost(records)
+    kits = kits_delivered_count(records)
+    shortages = shortage_events_count(records)
+    variances = cost_variance_events_count(records)
+    transformed = transform_weekly_office_program(extracted)
+    _require_kpi_agreement(list(transformed.get("grains") or []), costs, kits, shortages, variances)
+    return transformed
+
+
+@flow(name="load_weekly_office_program_performance_report")
+def load_weekly_office_program_performance_report(
+    run_id: str,
+    transformed: dict[str, Any],
+    other_event_rows: int,
+) -> dict[str, Any]:
+    """Upsert the grains. The run id, the grains, and the other-event count are the inputs."""
+    return load_weekly_office_program_performance(run_id, transformed, other_event_rows)
+
+
+@flow(name="write_weekly_office_program_eval")
+def write_weekly_office_program_eval(payload: dict[str, Any]) -> str:
+    """Optional eval file. The caller invokes this subflow with return_state=True."""
+    return write_eval_snapshot(payload)
+
+
+def _require_kpi_agreement(
+    grains: list[dict[str, Any]],
+    costs: list[dict[str, Any]],
+    kits: list[dict[str, Any]],
+    shortages: list[dict[str, Any]],
+    variances: list[dict[str, Any]],
+) -> None:
+    """The load uses the cached transform. The KPI tasks must describe the same grains."""
+    cost_map = _kpi_map(costs, "total_material_cost")
+    kit_map = _kpi_map(kits, "kits_delivered_count")
+    shortage_map = _kpi_map(shortages, "shortage_events_count")
+    variance_map = _kpi_map(variances, "cost_variance_events_count")
+    seen: set[tuple[str, str, str, str]] = set()
+    for grain in grains:
+        key = (grain["office"], grain["programme_id"], grain["week_start"], grain["currency"])
+        seen.add(key)
+        if cost_map.get(key, "0.00") != grain["total_material_cost"]:
+            raise ValueError("total_material_cost")
+        if int(kit_map.get(key, 0)) != int(grain["kits_delivered_count"]):
+            raise ValueError("kits_delivered_count")
+        if int(shortage_map.get(key, 0)) != int(grain["shortage_events_count"]):
+            raise ValueError("shortage_events_count")
+        if int(variance_map.get(key, 0)) != int(grain["cost_variance_events_count"]):
+            raise ValueError("cost_variance_events_count")
+    for key, value in cost_map.items():
+        if key not in seen and value not in ("0.00", "0"):
+            raise ValueError("total_material_cost")
+    for mapping in (kit_map, shortage_map, variance_map):
+        for key, value in mapping.items():
+            if key not in seen and int(value) != 0:
+                raise ValueError("kpi_grain")
+
+
+def _kpi_map(rows: list[dict[str, Any]], field: str) -> dict[tuple[str, str, str, str], Any]:
+    mapped: dict[tuple[str, str, str, str], Any] = {}
+    for row in rows:
+        key = (row["office"], row["programme_id"], row["week_start"], row["currency"])
+        mapped[key] = row[field]
+    return mapped
+
+
 @flow(name="weekly_office_program_performance")
 def run_weekly_office_program_performance(
     week_start: str | date | None = None,
@@ -295,10 +401,10 @@ def run_weekly_office_program_performance(
         return claimed
     active_id = claimed["run_id"]
     try:
-        extracted = extract_business_events(window_start, window_end)
-        transformed = transform_weekly_office_program(extracted)
+        extracted = extract_weekly_office_program_events(window_start, window_end)
+        transformed = transform_weekly_office_program_kpis(extracted)
         mark_transformed(active_id, transformed, int(extracted["other_event_rows"]))
-        loaded = load_weekly_office_program_performance(
+        loaded = load_weekly_office_program_performance_report(
             active_id,
             transformed,
             int(extracted["other_event_rows"]),
@@ -316,7 +422,7 @@ def run_weekly_office_program_performance(
         "records_loaded": loaded.get("records_loaded"),
         "grains": loaded.get("grains") or [],
     }
-    state = write_eval_snapshot(snapshot, return_state=True)
+    state = write_weekly_office_program_eval(snapshot, return_state=True)
     if state.is_failed():
         note = note_optional_eval(active_id, "failed", _state_message(state), return_state=True)
         if note.is_failed():

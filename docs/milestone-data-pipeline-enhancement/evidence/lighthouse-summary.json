@@ -1,0 +1,114 @@
+{
+  "mobile": {
+    "runs": [
+      {
+        "file": "mobile-1.json",
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4,
+        "width": 390,
+        "height": 844,
+        "lcp_ms": 2038.9721,
+        "cls": 0,
+        "tbt_ms": 14.5,
+        "score": 0.99
+      },
+      {
+        "file": "mobile-2.json",
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4,
+        "width": 390,
+        "height": 844,
+        "lcp_ms": 2052.1603999999998,
+        "cls": 0,
+        "tbt_ms": 18,
+        "score": 0.99
+      },
+      {
+        "file": "mobile-3.json",
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4,
+        "width": 390,
+        "height": 844,
+        "lcp_ms": 2054.0464,
+        "cls": 0,
+        "tbt_ms": 21,
+        "score": 0.99
+      }
+    ],
+    "median": {
+      "lcp_ms": 2052.1603999999998,
+      "cls": 0,
+      "tbt_ms": 18
+    },
+    "worst": {
+      "lcp_ms": 2054.0464,
+      "cls": 0,
+      "tbt_ms": 21
+    }
+  },
+  "desktop": {
+    "runs": [
+      {
+        "file": "desktop-1.json",
+        "formFactor": "desktop",
+        "throttlingMethod": "simulate",
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "width": 1350,
+        "height": 940,
+        "lcp_ms": 470.1911,
+        "cls": 0,
+        "tbt_ms": 0,
+        "score": 1
+      },
+      {
+        "file": "desktop-2.json",
+        "formFactor": "desktop",
+        "throttlingMethod": "simulate",
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "width": 1350,
+        "height": 940,
+        "lcp_ms": 473.76070000000004,
+        "cls": 0,
+        "tbt_ms": 0,
+        "score": 1
+      },
+      {
+        "file": "desktop-3.json",
+        "formFactor": "desktop",
+        "throttlingMethod": "simulate",
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "width": 1350,
+        "height": 940,
+        "lcp_ms": 473.34900000000005,
+        "cls": 0,
+        "tbt_ms": 0,
+        "score": 1
+      }
+    ],
+    "median": {
+      "lcp_ms": 473.34900000000005,
+      "cls": 0,
+      "tbt_ms": 0
+    },
+    "worst": {
+      "lcp_ms": 473.76070000000004,
+      "cls": 0,
+      "tbt_ms": 0
+    }
+  }
+}

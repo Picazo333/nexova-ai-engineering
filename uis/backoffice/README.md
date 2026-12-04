@@ -27,6 +27,10 @@ La API tiene que estar en marcha con `DATABASE_URL` de PostgreSQL. Sin esa varia
 
 Umbral visual, en `lib/stock.ts`: 0 sin stock, menos de 10 bajo, 10 o más saludable.
 
+## Informe semanal
+
+`/reporting` lee `GET /reporting/weekly-office-program-performance` de la misma base (`lib/reporting.ts`). No envía el JWT del inventario: ese endpoint no pide sesión. La página muestra, con el nombre del briefing, Material Cost per Office/Programme, Kits Delivered, Shortage Frequency y Cost Variance Frequency, y el lunes (`week_start`) de las filas. Un lunes vacío en el campo pide la última semana calculada.
+
 ## Pantallas que sirve la API
 
 La API (`services/api`) sirve las pantallas HTML de esta carpeta (`css/`, `js/`, `partials/`, `tokens/`, `brand/`). No sustituyen al sitio público de la raíz del repositorio.

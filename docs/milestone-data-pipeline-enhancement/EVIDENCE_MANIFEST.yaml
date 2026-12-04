@@ -1,0 +1,87 @@
+project: 031-ai-eng-milestone-data-pipeline-enhancement
+branch: feature/milestone-data-pipeline-enhancement
+base: feature/data-pipeline-build
+base_sha: 7b387bb
+repo_commit: 777a52440f30724d1b53d3b4b7ee4851e54ee986
+items:
+  - id: E01
+    type: repo_file
+    source: data/pipelines/weekly_office_program.py
+    captured_at: 2026-11-13T01:10:11Z
+    supports: [R01, R02, R03, R10]
+    verifier: pytest test_main_flow_invokes_three_subflows
+    location: data/pipelines/weekly_office_program.py
+    freshness: CURRENT
+    notes: Tres subflows de ETL y el subflow opcional con return_state=True.
+  - id: E02
+    type: test_output
+    source: pytest tests/pipelines/test_pipeline.py tests/pipelines/test_weekly_office_program.py tests/pipelines/test_reporting_api.py tests/pipelines/test_pipeline_design.py
+    captured_at: 2026-11-13T01:09:40Z
+    supports: [R01, R02, R03, R04, R05, R06, R07, R08, R09, R11]
+    verifier: pytest
+    location: docs/milestone-data-pipeline-enhancement/evidence/pytest.txt
+    freshness: CURRENT
+    notes: 25 passed.
+  - id: E03
+    type: runtime_output
+    source: python data/pipelines/pipeline.py --week-start 2026-11-09
+    captured_at: 2026-11-13T01:03:28Z
+    supports: [R09, R11]
+    verifier: exit 0
+    location: docs/milestone-data-pipeline-enhancement/evidence/pipeline-run.txt
+    freshness: CURRENT
+    notes: status completed, records_loaded 3, Valencia 1240.50 EUR. La URI se sustituyó por [url].
+  - id: E04
+    type: runtime_output
+    source: git diff --name-only 7b387bb -- servicios de telemetría
+    captured_at: 2026-11-13T01:09:40Z
+    supports: [R11]
+    verifier: git diff
+    location: docs/milestone-data-pipeline-enhancement/evidence/untouched-report-path.txt
+    freshness: CURRENT
+    notes: Archivo vacío.
+  - id: E05
+    type: test_output
+    source: jest __tests__/reporting.test.ts
+    captured_at: 2026-11-13T01:09:40Z
+    supports: [R12, R13]
+    verifier: jest
+    location: docs/milestone-data-pipeline-enhancement/evidence/jest-reporting.txt
+    freshness: CURRENT
+    notes: 6 passed.
+  - id: E06
+    type: screenshot
+    source: Chrome headless, backoffice de producción, API real
+    captured_at: 2026-11-13T01:08:00Z
+    supports: [R12, R13, U01, U02, U03, U07]
+    verifier: capture-summary.json
+    location: docs/milestone-data-pipeline-enhancement/evidence/ui/
+    freshness: CURRENT
+    notes: 390, 768 y 1280 en éxito, vacío, error y carga. Reduced motion. 404.
+  - id: E07
+    type: external_report
+    source: lighthouse 12.6.1, tres móvil y tres escritorio
+    captured_at: 2026-11-13T01:08:40Z
+    supports: [U05]
+    verifier: configSettings de cada JSON
+    location: docs/milestone-data-pipeline-enhancement/evidence/lighthouse-summary.json
+    freshness: CURRENT
+    notes: CLS 0. LCP móvil mediana 2.052 s. JSON completos fuera del repo.
+  - id: E08
+    type: asset_integrity
+    source: sha256 de los lockups frente a MANIFEST.json
+    captured_at: 2026-11-13T01:02:00Z
+    supports: [U04]
+    verifier: python hashlib
+    location: uis/backoffice/brand/lockups/signal-horizontal.svg
+    freshness: CURRENT
+    notes: Horizontal y apilado coinciden. No se reescribieron.
+  - id: E09
+    type: rendered_page
+    source: evidence/ui/informe-semanal.webm
+    captured_at: 2026-11-13T01:08:20Z
+    supports: [U06]
+    verifier: ffprobe duration 8.08
+    location: docs/milestone-data-pipeline-enhancement/evidence/ui/informe-semanal.webm
+    freshness: CURRENT
+    notes: Recorrido real de la tabla, la semana vacía y la vuelta.

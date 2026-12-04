@@ -21,4 +21,6 @@ python data/pipelines/pipeline.py --week-start 2026-11-09
 
 The connection is the Prefect Secret block `nexova-postgres`, or `DATABASE_URL` when that block is absent. The URL is not stored in this repository. Design: [PIPELINE_DESIGN.md](./PIPELINE_DESIGN.md).
 
+The main flow calls three subflows: `extract_weekly_office_program_events`, `transform_weekly_office_program_kpis`, and `load_weekly_office_program_performance_report`. The KPI page is `/reporting` in `uis/backoffice/`.
+
 > _Spanish version: [README.es.md](./README.es.md)._

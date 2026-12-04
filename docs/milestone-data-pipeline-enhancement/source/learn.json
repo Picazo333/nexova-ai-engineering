@@ -1,0 +1,45 @@
+{
+  "gitpod": true,
+  "title": {
+    "en": "Milestone — Pipeline Enhancement: Subflows and Tests (Part 3 of 3)",
+    "es": "Hito — Mejora del Pipeline: Subflows y Tests (Parte 3 de 3)"
+  },
+  "description": {
+    "en": "Bring the business performance Prefect pipeline to production: refactor into extract-transform-load subflows, add isolated KPI unit tests including defensive and hand-calculated cases, keep CLI execution working, and build a leadership-facing reporting dashboard in uis/backoffice/ from services/reporting/ — without touching telemetry_events or GET /telemetry/report.",
+    "es": "Lleva el pipeline Prefect de desempeño de negocio a producción: refactoriza en subflows de extracción-transformación-carga, añade tests unitarios de KPIs aislados incluyendo casos defensivos y cálculos a mano, mantén la ejecución CLI, y construye un dashboard de reporting orientado a liderazgo en uis/backoffice/ desde services/reporting/ — sin tocar telemetry_events ni GET /telemetry/report."
+  },
+  "status": "draft",
+  "template_url": "https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo",
+  "slug": "ai-eng-milestone-data-pipeline-enhancement",
+  "coverImage": "workflow.svg",
+  "difficulty": "intermediate",
+  "duration": 3,
+  "technologies": [
+    "architecture",
+    "data-engineering",
+    "etl",
+    "prefect",
+    "pytest",
+    "backend-design"
+  ],
+  "translations": [
+    "es",
+    "en"
+  ],
+  "projectType": "project",
+  "telemetry": {
+    "batch": "https://breathecode.herokuapp.com/v1/assignment/me/telemetry?asset_id=3693"
+  },
+  "solution": "https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/projects/ai-eng-milestone-data-pipeline-enhancement/.learn/solution/README.md",
+  "preview": "https://raw.githubusercontent.com/4GeeksAcademy/ai-engineering-syllabus/main/content/projects/ai-eng-milestone-data-pipeline-enhancement/.learn/preview.png",
+  "sharing": [
+    {
+      "en": "I just completed Milestone — Pipeline Enhancement: Subflows and Tests (Part 3 of 3) with LearnPack @4GeeksAcademy. Check it out: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-enhancement #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Acabo de completar Hito — Mejora del Pipeline: Subflows y Tests (Parte 3 de 3) con LearnPack @4GeeksAcademy. Mira el proyecto: https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-enhancement #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    },
+    {
+      "en": "Built and shipped: Milestone — Pipeline Enhancement: Subflows and Tests (Part 3 of 3). Learning by building with @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-enhancement #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl",
+      "es": "Construido y publicado: Hito — Mejora del Pipeline: Subflows y Tests (Parte 3 de 3). Aprendiendo con proyectos reales en @4GeeksAcademy. https://github.com/4GeeksAcademy/ai-eng-milestone-data-pipeline-enhancement #AIEngineering #LearnPack #4GeeksAcademy #architecture #dataengineering #etl"
+    }
+  ]
+}

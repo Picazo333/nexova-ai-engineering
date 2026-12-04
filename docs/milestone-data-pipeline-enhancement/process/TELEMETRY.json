@@ -1,0 +1,56 @@
+{
+  "project": "031-ai-eng-milestone-data-pipeline-enhancement",
+  "started_at": "2026-11-13T00:45:00Z",
+  "finished_at": "2026-11-13T01:10:11Z",
+  "timezone": "UTC",
+  "eval_repair_iterations": 2,
+  "repairs": [
+    {
+      "criterion": "U05",
+      "failure": "La primera serie de Lighthouse midió CLS 0.321 en móvil y 0.186 en escritorio. El layout pintaba el footer y después el informe empujaba el footer.",
+      "repair": "main.panel reserva min-height 100vh, así el footer arranca fuera del primer viewport. La serie final mide CLS 0."
+    },
+    {
+      "criterion": "U01",
+      "failure": "La captura del error esperaba un único role=alert y Next añade otro anunciador de ruta.",
+      "repair": "La evidencia espera el encabezado 'No se pudo leer el informe'. No cambió el producto."
+    }
+  ],
+  "not_repaired_on_purpose": [
+    "No se añade un mecanismo nuevo de las preguntas de diseño. Ya estaban en la parte 2.",
+    "No se ejecuta contra Supabase. El enunciado de 031 no lo exige.",
+    "No se relanzó la suite completa de services/api, Jest del backoffice ni Playwright de otras rutas.",
+    "No hay envío al LMS ni merge."
+  ],
+  "commands": [
+    "services/api/.venv/bin/python -m pytest tests/pipelines/test_pipeline.py tests/pipelines/test_weekly_office_program.py tests/pipelines/test_reporting_api.py tests/pipelines/test_pipeline_design.py -q --tb=line",
+    "services/api/.venv/bin/python data/pipelines/pipeline.py --week-start 2026-11-09",
+    "cd uis/backoffice && npx jest __tests__/reporting.test.ts --coverage=false",
+    "cd uis/backoffice && NEXT_PUBLIC_INVENTORY_API_URL=http://127.0.0.1:8000 npm run build",
+    "npx lighthouse@12.6.1 sobre /reporting, tres móvil y tres escritorio"
+  ],
+  "results": {
+    "pytest": "25 passed",
+    "jest_reporting": "6 passed",
+    "cli": "exit 0, status completed, records_loaded 3, 1240.50 EUR",
+    "lighthouse_mobile_median": {"lcp_s": 2.052, "cls": 0, "tbt_ms": 18},
+    "lighthouse_desktop_median": {"lcp_s": 0.473, "cls": 0, "tbt_ms": 0}
+  },
+  "tokens_used": null,
+  "tokens_unmeasurable_reason": "Este runtime no expone un contador de tokens de la sesión.",
+  "tokens_proxy": {
+    "started_at": "2026-11-13T00:45:00Z",
+    "finished_at": "2026-11-13T01:10:11Z",
+    "duration_minutes": 85,
+    "pytest_seconds": 74.6,
+    "new_or_edited_surfaces": [
+      "data/pipelines/weekly_office_program.py",
+      "data/process/weekly_office_program.py",
+      "tests/pipelines/test_pipeline.py",
+      "uis/backoffice/app/reporting/page.tsx",
+      "uis/backoffice/lib/reporting.ts",
+      "uis/backoffice/components/reporting/PerformanceScreen.tsx"
+    ]
+  },
+  "comparison_to_estimate": "No hubo una estimación de tokens previa. El alcance se quedó en los subflows, los tests de transformación y el dashboard. La base feature/data-pipeline-build siguió en 7b387bb."
+}
