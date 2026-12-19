@@ -34,8 +34,8 @@ sync_modules /app/website/node_modules /opt/modules/website
 sync_modules /app/portal/node_modules /opt/modules/portal
 sync_modules /app/backoffice/node_modules /opt/modules/backoffice
 
-cd /app/website
-npm run dev &
+cd /app/portal
+npm run dev:container &
 website_pid=$!
 
 cd /app/backoffice
