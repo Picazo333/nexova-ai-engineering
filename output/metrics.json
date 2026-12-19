@@ -1,6 +1,6 @@
 {
   "dataset": {
-    "path": "/workspace/data/raw/nexova_sales.csv",
+    "path": "data/raw/nexova_sales.csv",
     "sha256": "e3af15657506fae36a81eec6a9a544a54473bf38f41f2ee1bb066799ff94440a",
     "rows_read": 120,
     "rows_dropped_null": 0,
@@ -12,14 +12,15 @@
     "cutoff_year": 2024,
     "train_years_rule": 8,
     "test_years_rule": 2,
-    "warmup_rows_dropped": 12,
-    "train_rows": 84,
+    "warmup_rows_dropped": 0,
+    "train_rows": 96,
     "test_rows": 24,
-    "train_start": "2017-01-01",
+    "train_start": "2016-01-01",
     "train_end": "2023-12-01",
     "test_start": "2024-01-01",
     "test_end": "2025-12-01",
     "train_years": [
+      2016,
       2017,
       2018,
       2019,
@@ -53,65 +54,65 @@
     "max_depth": 6,
     "min_samples_leaf": 2,
     "n_jobs": 1,
-    "justification": "RandomForestRegressor de scikit-learn, no XGBoost. La serie útil de entrenamiento tiene 84 meses: es corta para una búsqueda de boosting. Finanzas necesita explicar el error y ver un rango, no un solo número. El bosque promedia árboles; la desviación estándar entre árboles es la banda de variabilidad. Los hiperparámetros quedan fijos (400 árboles, profundidad 6, mínimo 2 muestras por hoja, semilla 42) y no se eligen mirando la prueba. XGBoost quedaría solo si el objetivo fuera ganar precisión y hubiera tiempo de ajuste.",
+    "justification": "RandomForestRegressor de scikit-learn, no XGBoost. La serie útil de entrenamiento tiene 96 meses, corta para una búsqueda de boosting. Finanzas necesita explicar el error y ver un rango, no un solo número. El bosque promedia árboles; la desviación estándar entre árboles es la banda de variabilidad. Los hiperparámetros quedan fijos (400 árboles, profundidad 6, mínimo 2 muestras por hoja, semilla 42) y no se eligen mirando la prueba. XGBoost quedaría solo si el objetivo fuera ganar precisión y hubiera tiempo de ajuste.",
     "scaler": "StandardScaler ajustado solo con entrenamiento"
   },
   "test_metrics": {
-    "mse_usd2": 4612858070.595202,
-    "rmse_usd": 67918.02463702255,
-    "mae_usd": 54600.39001626187,
+    "mse_usd2": 4925816363.249552,
+    "rmse_usd": 70184.16034440785,
+    "mae_usd": 56052.02549553013,
     "mean_test_revenue_usd": 959363.2474999999,
-    "rmse_over_mean_revenue": 0.07079489944399038,
-    "psi_revenue_level": 6.375313895803465,
-    "psi_revenue_shape": 0.16591604162595247,
-    "gini": 0.8638699618491543,
-    "k2_statistic": 2.0453524269767445,
-    "k2_pvalue": 0.35963120129104686,
+    "rmse_over_mean_revenue": 0.07315702423174998,
+    "psi_revenue_level": 6.363788761219203,
+    "psi_revenue_shape": 0.1574667015310775,
+    "gini": 0.8482730350500325,
+    "k2_statistic": 2.922199260615371,
+    "k2_pvalue": 0.2319810410405909,
     "baseline_lag1_mse_usd2": 8967469644.528122,
     "baseline_lag1_rmse_usd": 94696.72457127608,
-    "train_mse_usd2_diagnostic": 639995086.80796,
-    "train_rmse_usd_diagnostic": 25298.12417567674
+    "train_mse_usd2_diagnostic": 750527947.2212005,
+    "train_rmse_usd_diagnostic": 27395.76513297631
   },
   "feature_importance": [
     {
       "feature": "revenue_lag_12",
-      "importance": 0.4075199689973492
+      "importance": 0.3843771789141751
     },
     {
       "feature": "trend_month_index",
-      "importance": 0.14131247663319998
+      "importance": 0.15711332139360196
     },
     {
       "feature": "revenue_lag_1",
-      "importance": 0.0790259786298876
+      "importance": 0.09928462398485192
     },
     {
       "feature": "revenue_roll_mean_3",
-      "importance": 0.07295117325735154
-    },
-    {
-      "feature": "quarter",
-      "importance": 0.06645906456837955
-    },
-    {
-      "feature": "month_sin",
-      "importance": 0.06494765300867221
+      "importance": 0.09022523847106687
     },
     {
       "feature": "contracts_lag_1",
-      "importance": 0.061520605308507906
+      "importance": 0.059747324634857275
     },
     {
-      "feature": "month_cos",
-      "importance": 0.046787092003134446
+      "feature": "quarter",
+      "importance": 0.0547420666078126
     },
     {
       "feature": "revenue_roll_std_12",
-      "importance": 0.03744867014284805
+      "importance": 0.05184370381938274
+    },
+    {
+      "feature": "month_cos",
+      "importance": 0.042039265581797804
+    },
+    {
+      "feature": "month_sin",
+      "importance": 0.041545117182754956
     },
     {
       "feature": "avg_contract_value_lag_1",
-      "importance": 0.02202731745066961
+      "importance": 0.019082159409698873
     }
   ],
   "seasonality": {
@@ -119,8 +120,8 @@
     "period": 12,
     "august": {
       "month": 8,
-      "relative_to_year_mean": 0.7845440101791659,
-      "gap_vs_year_mean": -0.21545598982083414,
+      "relative_to_year_mean": 0.7845440101791658,
+      "gap_vs_year_mean": -0.21545598982083425,
       "seasonal_factor": 0.7795391823925054
     },
     "january": {
@@ -131,8 +132,8 @@
     },
     "february": {
       "month": 2,
-      "relative_to_year_mean": 1.1640110703048403,
-      "gap_vs_year_mean": 0.1640110703048403,
+      "relative_to_year_mean": 1.16401107030484,
+      "gap_vs_year_mean": 0.16401107030484008,
       "seasonal_factor": 1.1824909001083603
     },
     "other_months_mean_abs_gap": 0.014462276555258915,
@@ -140,46 +141,46 @@
     "percent_bands_match_briefing": true,
     "profile_by_month": {
       "1": 1.1694341862059305,
-      "2": 1.1640110703048403,
+      "2": 1.16401107030484,
       "3": 0.9893938737070027,
-      "4": 1.0060856111536969,
+      "4": 1.0060856111536967,
       "5": 0.9836872434560016,
       "6": 0.9763825620300601,
       "7": 0.9925859395568454,
-      "8": 0.7845440101791659,
+      "8": 0.7845440101791658,
       "9": 0.9785834837522174,
       "10": 0.9862226525141651,
-      "11": 0.991320985569209,
+      "11": 0.9913209855692088,
       "12": 0.9777483815708654
     }
   },
   "growth": {
     "annual_revenue_usd": {
-      "2016": 8085268.720000001,
+      "2016": 8085268.72,
       "2017": 8643839.91,
       "2018": 8702041.09,
-      "2019": 9293138.530000001,
-      "2020": 9417553.340000002,
-      "2021": 10109350.62,
-      "2022": 10159753.309999999,
+      "2019": 9293138.53,
+      "2020": 9417553.34,
+      "2021": 10109350.620000001,
+      "2022": 10159753.31,
       "2023": 10893866.040000001,
       "2024": 11171763.36,
-      "2025": 11852954.579999998
+      "2025": 11852954.58
     },
     "yoy_growth": {
-      "2017": 0.06908504953190953,
+      "2017": 0.06908504953190975,
       "2018": 0.00673325519745771,
-      "2019": 0.06792629842661446,
+      "2019": 0.06792629842661424,
       "2020": 0.013387813987531416,
-      "2021": 0.0734582810443627,
+      "2021": 0.07345828104436314,
       "2022": 0.004985749519883509,
-      "2023": 0.07225694439622199,
+      "2023": 0.07225694439622177,
       "2024": 0.025509522421114594,
-      "2025": 0.060974368866330675
+      "2025": 0.0609743688663309
     },
     "all_yoy_positive": true,
     "min_yoy": 0.004985749519883509,
-    "max_yoy": 0.0734582810443627
+    "max_yoy": 0.07345828104436314
   },
   "font": "Liberation Sans",
   "variability_band": "±1 desviación estándar de las predicciones de los árboles en cada mes de prueba. No es un intervalo calibrado al 95 %."

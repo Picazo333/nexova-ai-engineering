@@ -6,12 +6,12 @@ _English version: [README.md](./README.md)._
 
 ## Cómo ejecutarlo
 
-En la raíz del repositorio, con [uv](https://docs.astral.sh/uv/):
+Desde la raíz, con Python 3.12 en un entorno virtual independiente.
 
 ```bash
-uv sync --all-groups
-uv run python scripts/train_sales_forecast.py
-uv run pytest
+python -m pip install -r pipelines/requirements-forecast.txt
+python scripts/train_sales_forecast.py
+python -m pytest --noconftest -q tests/pipelines/test_split.py tests/pipelines/test_features.py tests/pipelines/test_metrics.py tests/pipelines/test_reproducibility.py tests/pipelines/test_seasonal_baseline.py
 ```
 
 El script escribe:
@@ -31,7 +31,7 @@ No hay una segunda copia de la serie en `data/process/`. El script recalcula las
 
 El objetivo es `revenue_usd` de `business_line=consolidated`. El entrenamiento usa los primeros 8 años calendario de la serie cruda (2016–2023). La comprobación usa los 2 años más recientes (2024–2025). El corte es cronológico. No hay barajado.
 
-Los primeros 12 meses se descartan después de construir las features: un lag de 12 meses y un rolling de 12 meses no tienen pasado. Esos meses son todo 2016. No pasan a la prueba. El entrenamiento útil es 2017-01 a 2023-12 (84 meses). La prueba es 2024-01 a 2025-12 (24 meses). El año de corte es `año_origen + 8` (2024). El año de origen sale del archivo crudo, no de la primera fila que sobrevive al calentamiento.
+El corte se calcula sobre el origen de la serie y conserva 96 meses de entrenamiento y 24 de prueba. El bosque se ajusta una vez. Cada estimación a un mes usa únicamente observaciones anteriores. Por ejemplo, el pronóstico de febrero de 2024 puede usar enero de 2024 como dato ya observado.
 
 ## Features
 
@@ -45,7 +45,7 @@ Todas entran a `RandomForestRegressor`. La columna objetivo no entra.
 
 `active_contracts` y `avg_contract_value_usd` del mismo mes no son features. Describen el mes que se quiere pronosticar.
 
-Los nulos y las celdas vacías de las columnas crudas se tiran antes de entrenar. El archivo oficial no trae ninguno (`rows_dropped_null = 0`). Los nulos del calentamiento de los lags se tiran y se cuentan.
+El CSV oficial no tiene filas vacías. Los huecos de las variables rezagadas al inicio se conservan como ausentes. El escalador calcula cada media con los valores disponibles del entrenamiento. Random Forest admite estos huecos de forma nativa. Así se conserva 2016 sin rellenar con información futura.
 
 `StandardScaler` se ajusta solo con las filas de entrenamiento y después transforma la prueba. Un bosque aleatorio es invariante a un reescalado afín por columna, así que el escalador no cambia en sustancia los cortes del bosque. Aun así se ajusta solo con entrenamiento: el enunciado pide escalar magnitudes distintas, y un modelo lineal posterior no debe ver la prueba.
 
@@ -53,7 +53,7 @@ Los nulos y las celdas vacías de las columnas crudas se tiran antes de entrenar
 
 `RandomForestRegressor` de scikit-learn, no XGBoost.
 
-- **Tamaño.** 84 meses de entrenamiento son una serie corta. Un bosque con profundidad limitada no necesita una búsqueda de boosting.
+- **Tamaño.** 96 meses de entrenamiento son una serie corta. Un bosque con profundidad limitada no necesita una búsqueda de boosting.
 - **Explicabilidad.** Finanzas pidió un error que se pueda explicar y un rango, no un solo número optimista. El bosque promedia árboles. La banda del gráfico es la desviación estándar entre esos árboles.
 - **Tiempo de ajuste.** Los hiperparámetros quedan fijos: 400 árboles, `max_depth=6`, `min_samples_leaf=2`, `random_state=42`, `n_jobs=1`. No se eligen mirando 2024–2025.
 
@@ -74,16 +74,16 @@ Como referencia, no como segundo modelo, se incluye el RMSE de pronosticar cada 
 
 ## Resultados y limitaciones
 
-El PSI de nivel es 6.3753. Eso indica que el ingreso de 2024–2025 está por encima del rango de entrenamiento, y un Random Forest no extrapola la tendencia. En el test, el máximo predicho es 987,295.59 USD y el máximo real es 1,145,988.88 USD.
+El PSI de nivel es 6,3638. La distribución de los ingresos se desplazó al alza. El bosque subestima los picos de enero y febrero de 2025. El PSI de forma es 0,1575 después de normalizar cada año para el diagnóstico.
 
 Sobre los mismos 24 meses, el bosque se compara con un baseline estacional ingenuo: la predicción de cada mes es el ingreso de hace doce meses, y(t−12). El modelo y sus hiperparámetros no cambian.
 
 | Modelo | MSE (USD²) | RMSE (USD) |
 | --- | --- | --- |
-| Random Forest | 4,612,858,070.60 | 67,918.02 |
+| Random Forest | 4,925,816,363.25 | 70,184.16 |
 | Baseline estacional y(t−12) | 3,190,168,976.25 | 56,481.58 |
 
-El Random Forest pierde contra ese baseline en MSE y en RMSE.
+La referencia estacional tuvo un error menor en los 24 meses reservados. Se conserva el bosque exigido para comparar y se documenta la ventaja de la referencia. Los hiperparámetros se fijaron antes de evaluar esos dos años.
 
 ## Descomposición
 
@@ -102,8 +102,11 @@ La fuente es Arial o Helvetica si están instaladas; si no, Liberation Sans. El 
 ## Pruebas
 
 ```bash
-uv run pytest
+python -m pytest --noconftest -q tests/pipelines/test_split.py tests/pipelines/test_features.py tests/pipelines/test_metrics.py tests/pipelines/test_reproducibility.py tests/pipelines/test_seasonal_baseline.py
 ```
+
+El comando aísla los cinco archivos de pruebas del pronóstico. Las pruebas de Prefect se ejecutan aparte con su propio entorno.
+
 
 | Archivo | Qué fija |
 | --- | --- |
