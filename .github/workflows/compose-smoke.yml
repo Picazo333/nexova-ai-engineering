@@ -75,6 +75,10 @@ jobs:
           "$RUNNER_TEMP/pw/bin/pip" install playwright==1.56.0
           "$RUNNER_TEMP/pw/bin/python" -m playwright install --with-deps firefox
           "$RUNNER_TEMP/pw/bin/python" tools/compose/capturar.py local --destino "$RUNNER_TEMP/compose-evidence"
+      - name: Verify both Next applications and FastAPI reload without rebuilding
+        run: |
+          set -eo pipefail
+          python3 tools/compose/recarga.py --copia-desechable | tee "$RUNNER_TEMP/compose-evidence/recarga.json"
       - name: Show failure classes without application data
         if: failure()
         run: |
