@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import subprocess
+import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -118,20 +118,23 @@ def test_design_has_required_sections_table_endpoints_and_diagram():
 
 
 def test_technical_report_path_is_untouched():
-    base = "ffa52c4839dd15c7503068d73e0e2db347f5a334"
-    paths = [
-        "services/telemetry/analysis.py",
-        "services/api/app/telemetry/router.py",
-        "services/api/app/telemetry/report.py",
-    ]
-    diff = subprocess.run(
-        ["git", "diff", "--name-only", base, "--", *paths],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    assert diff.stdout.strip() == ""
+    # These three files have identical blobs at the base and head of PR #37
+    # (47936b3b and 7f4d8c45). Check the actual files even in a shallow
+    # checkout. A deliberate change to the report needs a new reviewed baseline.
+    baseline = {
+        "services/telemetry/analysis.py": (
+            "9f21bdda444950e099ff8ad983d70c42fe04d0278121f22521a298f169af463b"
+        ),
+        "services/api/app/telemetry/router.py": (
+            "21df3d8122d8a7d52708c177b1b53c4766c3ef9479350b39a09e0320179102b0"
+        ),
+        "services/api/app/telemetry/report.py": (
+            "9b34de2eaf27fa03999669616cf3aeec0adeaa23a447ee49e14dde22968cb158"
+        ),
+    }
+    for path, expected in baseline.items():
+        content = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(content).hexdigest() == expected, path
 
 
 if __name__ == "__main__":
