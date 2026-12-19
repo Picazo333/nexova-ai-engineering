@@ -414,3 +414,15 @@ python data/pipelines/pipeline.py --week-start 2026-11-09
 ```
 
 `data/pipelines/pipeline.py` calls `run_weekly_office_program_performance`. The database URL is the Prefect Secret block `nexova-postgres`. When that block is not configured, the process reads `DATABASE_URL` from the environment. The URL is not stored in this repository. There is no Prefect Cloud deployment. The migration is `services/reporting/sql/001_reporting.sql`. The transform used by the tasks is `data/process/weekly_office_program.py`.
+
+## Acceptance example for the weekly view
+
+For the 18 synthetic events in `data/raw/weekly_office_program_events.json`, select the UTC week starting on 2026-11-09. The reporting query must return one row per office and programme, ordered independently of the incoming event stream.
+
+| Office | Programme | Material cost | Kits delivered | Shortages | Cost variances |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Miami | b2b-sales | USD 50.00 | 1 | 0 | 0 |
+| Valencia | b2b-sales | EUR 1,240.50 | 1 | 2 | 1 |
+| Valencia | unassigned | EUR 0.00 | 1 | 0 | 0 |
+
+The last row keeps a kit visible when the catalogue cannot assign a programme. Keep currencies separate. Reprocessing this same input must leave these three rows unchanged even if writing the optional evaluation fails. Verify the failed optional step in the execution log before retrying it.
