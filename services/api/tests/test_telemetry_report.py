@@ -303,3 +303,31 @@ def test_report_reads_rows_posted_through_the_events_endpoint(report_client: Tes
     assert latency[("2026-11-11", "/inventory/products")]["latency_ms_mean"] == 2500
     assert ("2026-10-01", "/inventory/orders") not in latency
     json.dumps(body)
+
+
+@needs_postgres
+def test_report_distinguishes_subsecond_windows(report_client: TestClient) -> None:
+    """Preserve inclusive start, exclusive end and distinct keys within a single second."""
+    prefix = "2026-11-06T08:00:00."
+    inbound = _read("inbound_order_created.json")
+    latency = _read("api_latency_recorded.json")
+    batch = [
+        _event(inbound if ms == 200 else latency, f"{prefix}{ms}Z")
+        for ms in (200, 250, 300, 500, 800, 900)
+    ]
+    response = report_client.post("/telemetry/events", json={"events": [*batch, {}]})
+    assert response.status_code == 200
+    assert response.json() == {"received": 7, "stored": 6, "rejected": 1}
+
+    def read(start: str, end: str) -> dict:
+        res = report_client.get("/telemetry/report", params={"start_date": start, "end_date": end})
+        assert res.status_code == 200
+        return res.json()
+
+    first = read(prefix + "200Z", prefix + "800Z")
+    assert first["period"] == {"from": prefix + "200000Z", "to": prefix + "800000Z"}
+    assert sum(r["count"] for r in first["metrics"]["events_per_day"]) == 4
+    second = read(prefix + "300Z", prefix + "900Z")
+    assert second["period"] == {"from": prefix + "300000Z", "to": prefix + "900000Z"}
+    assert sum(r["count"] for r in second["metrics"]["events_per_day"]) == 3
+    assert read("2026-11-06T09:00:00.200+01:00", prefix + "800Z") == first

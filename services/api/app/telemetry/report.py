@@ -30,11 +30,11 @@ def _as_utc(value: datetime) -> datetime:
         value = value.replace(tzinfo=timezone.utc)
     else:
         value = value.astimezone(timezone.utc)
-    return value.replace(microsecond=0)
+    return value
 
 
 def iso_utc(value: datetime) -> str:
-    text = _as_utc(value).isoformat(timespec="seconds")
+    text = _as_utc(value).isoformat()
     if text.endswith("+00:00"):
         return text[:-6] + "Z"
     return text
@@ -45,7 +45,7 @@ def resolve_period(
     end_date: datetime | None,
 ) -> tuple[datetime, datetime]:
     """Default window is the last 7 days. Start is inclusive, end is exclusive."""
-    end = _as_utc(end_date) if end_date is not None else _as_utc(utcnow())
+    end = _as_utc(end_date) if end_date is not None else _as_utc(utcnow()).replace(microsecond=0)
     start = _as_utc(start_date) if start_date is not None else end - timedelta(days=7)
     if start >= end:
         raise ValueError("periodo")
