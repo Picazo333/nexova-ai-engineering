@@ -1,0 +1,62 @@
+name: Compose smoke test
+on:
+  push:
+    branches: ['fix/compose-dev-portal-launch']
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/compose-smoke.yml'
+      - 'docker-compose*.yml'
+      - 'uis/start*.sh'
+      - 'uis/Dockerfile'
+      - 'services/Dockerfile'
+      - 'tools/compose/**'
+permissions:
+  contents: read
+concurrency:
+  group: compose-smoke-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+jobs:
+  dev:
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check scripts and production config without deployment
+        run: |
+          set -eu
+          node --test tests/compose-start.test.mjs
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          python3 tools/compose/verificar_34.py
+      - name: Build isolated development stack
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/compose-evidence"
+          docker compose -p nexova-n34-revision -f docker-compose.yml build uis services
+          docker compose -p nexova-n34-revision -f docker-compose.yml up --detach --no-build --wait --wait-timeout 780
+          python3 tools/compose/verificar_34.py --observar-local | tee "$RUNNER_TEMP/compose-evidence/checks.json"
+      - name: Capture real local views
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/pw/bin/python" -m playwright install --with-deps firefox
+          "$RUNNER_TEMP/pw/bin/python" tools/compose/capturar.py local --destino "$RUNNER_TEMP/compose-evidence"
+      - name: Show container state
+        if: always()
+        run: docker compose -p nexova-n34-revision -f docker-compose.yml ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Health}}\t{{.Ports}}'
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: compose-local
+          path: ${{ runner.temp }}/compose-evidence
+          retention-days: 7
+          if-no-files-found: error
+      - name: Stop this disposable stack
+        if: always()
+        run: docker compose -p nexova-n34-revision -f docker-compose.yml down
