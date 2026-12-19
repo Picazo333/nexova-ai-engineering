@@ -19,7 +19,7 @@ concurrency:
 jobs:
   dev:
     timeout-minutes: 35
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -37,10 +37,11 @@ jobs:
         run: |
           set -eo pipefail
           mkdir -p "$RUNNER_TEMP/compose-evidence"
-          docker compose -p nexova-n34-revision -f docker-compose.yml build uis services
+          docker compose -p nexova-n34-revision -f docker-compose.yml build services
+          docker compose -p nexova-n34-revision -f docker-compose.yml build uis
           # Disposable local settings only. The server refuses to start without a signing key.
           if ! command -v setfacl >/dev/null && [ "$(id -u)" != 1000 ]; then
-            echo "Runner lacks ACL tools, checking native directory access"
+            sudo apt-get update -qq && sudo apt-get install -y acl
           fi
           test ! -e .env
           git check-ignore -q .env
@@ -55,6 +56,8 @@ jobs:
               for name in ("AUTH", "INVENTORY", "INCIDENTS", "SUPPLIERS"):
                   f.write(f"{name}_DATA_DIR=/tmp/demo/{name.lower()}\n")
           PY
+          umask 022
+          docker compose -p nexova-n34-revision -f docker-compose.yml run --rm --no-deps -T services python -c 'from app.main import app; print("API imports OK")'
           # The two Next dev servers own their generated caches, even when the host UID differs.
           for app in uis/portal uis/backoffice; do
             mkdir -p "$app/.next"
@@ -75,7 +78,7 @@ jobs:
       - name: Show failure classes without application data
         if: failure()
         run: |
-          docker compose -p nexova-n34-revision -f docker-compose.yml logs --no-color --tail 150 services uis 2>/dev/null | grep -oE '([a-zA-Z]+(Error|Exception):|EACCES|ENOENT|Module not found|health check failed)' | sort | uniq -c || true
+          docker compose -p nexova-n34-revision -f docker-compose.yml logs --no-color --tail 150 services uis 2>/dev/null | grep -oE '([a-zA-Z]+(Error|Exception):|EACCES|ENOENT|Module not found|No module named .[a-zA-Z0-9_.]+.|health check failed)' | sort | uniq -c || true
       - name: Show container state
         if: always()
         run: docker compose -p nexova-n34-revision -f docker-compose.yml ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Health}}\t{{.Ports}}'
