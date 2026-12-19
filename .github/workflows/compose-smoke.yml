@@ -38,7 +38,32 @@ jobs:
           set -eo pipefail
           mkdir -p "$RUNNER_TEMP/compose-evidence"
           docker compose -p nexova-n34-revision -f docker-compose.yml build uis services
+          # Disposable local settings only. The server refuses to start without a signing key.
+          if ! command -v setfacl >/dev/null && [ "$(id -u)" != 1000 ]; then
+            echo "Runner lacks ACL tools, checking native directory access"
+          fi
+          test ! -e .env
+          git check-ignore -q .env
+          umask 077
+          python3 - <<'PY'
+          from pathlib import Path
+          import secrets
+          with Path(".env").open("x") as f:
+              f.write("JWT_SECRET=" + secrets.token_hex(48) + "\n")
+              f.write("ACCESS_TOKEN_EXPIRE_MINUTES=30\nEMAIL_TRANSPORT=mock\n")
+              f.write("NEXT_TELEMETRY_DISABLED=1\n")
+              for name in ("AUTH", "INVENTORY", "INCIDENTS", "SUPPLIERS"):
+                  f.write(f"{name}_DATA_DIR=/tmp/demo/{name.lower()}\n")
+          PY
+          # The two Next dev servers own their generated caches, even when the host UID differs.
+          for app in uis/portal uis/backoffice; do
+            mkdir -p "$app/.next"
+            if [ "$(id -u)" != 1000 ] && command -v setfacl >/dev/null; then
+              setfacl -m u:1000:rwx "$app" "$app/.next"
+            fi
+          done
           docker compose -p nexova-n34-revision -f docker-compose.yml up --detach --no-build --wait --wait-timeout 780
+          docker compose -p nexova-n34-revision -f docker-compose.yml exec -T uis node -e "fetch('http://services:8000/health').then(r => process.exit(r.status === 200 ? 0 : 1))"
           python3 tools/compose/verificar_34.py --observar-local | tee "$RUNNER_TEMP/compose-evidence/checks.json"
       - name: Capture real local views
         run: |
@@ -47,6 +72,10 @@ jobs:
           "$RUNNER_TEMP/pw/bin/pip" install playwright==1.56.0
           "$RUNNER_TEMP/pw/bin/python" -m playwright install --with-deps firefox
           "$RUNNER_TEMP/pw/bin/python" tools/compose/capturar.py local --destino "$RUNNER_TEMP/compose-evidence"
+      - name: Show failure classes without application data
+        if: failure()
+        run: |
+          docker compose -p nexova-n34-revision -f docker-compose.yml logs --no-color --tail 150 services uis 2>/dev/null | grep -oE '([a-zA-Z]+(Error|Exception):|EACCES|ENOENT|Module not found|health check failed)' | sort | uniq -c || true
       - name: Show container state
         if: always()
         run: docker compose -p nexova-n34-revision -f docker-compose.yml ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Health}}\t{{.Ports}}'
