@@ -1,5 +1,7 @@
 name: Temporal evaluation
 on:
+  push:
+    branches: ['fix/temporal-evaluation-environment']
   pull_request:
     paths:
       - '.github/workflows/temporal-evaluation.yml'
