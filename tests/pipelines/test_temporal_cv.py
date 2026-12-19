@@ -144,6 +144,9 @@ def test_row_features_do_not_use_that_row_or_the_future(raw_frame):
 
 
 def test_cv_reports_mean_std_and_keeps_the_035_model(evaluation, raw_frame):
+    assert evaluation.train_start == pd.Timestamp("2016-01-01")
+    assert evaluation.horizon == 16
+    assert evaluation.folds[-1].train_rows + evaluation.horizon == 96
     assert len(evaluation.folds) >= 5
     assert evaluation.held_out_start >= pd.Timestamp("2024-01-01")
     for fold in evaluation.folds:

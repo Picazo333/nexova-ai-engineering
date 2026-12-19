@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
 
-from pipelines.build_features import FEATURE_COLUMNS, build_features, drop_warmup_rows
+from pipelines.build_features import FEATURE_COLUMNS, build_features
 from pipelines.decompose_series import decompose_revenue, growth_report, seasonality_report
 from pipelines.load_sales import TARGET_COLUMN, load_official_sales, repo_root
 from pipelines.metrics import (
@@ -29,7 +29,7 @@ from pipelines.reporting import render_markdown, render_terminal
 from pipelines.split import split_train_test, training_cutoff_year
 
 # Criterio de elección (tamaño, explicabilidad, tiempo de ajuste):
-# Tras el calentamiento causal quedan 84 meses para entrenar. Es una serie
+# Se conservan los 96 meses para entrenar. Es una serie
 # corta. Finanzas pidió un error explicable, no una caja negra. Random Forest
 # promedia árboles y la dispersión entre ellos es la banda del gráfico, con
 # hiperparámetros fijos y sin búsqueda sobre la prueba. XGBoost suele pedir
@@ -42,7 +42,7 @@ MIN_SAMPLES_LEAF = 2
 
 MODEL_JUSTIFICATION = (
     "RandomForestRegressor de scikit-learn, no XGBoost. "
-    "La serie útil de entrenamiento tiene 84 meses: es corta para una búsqueda "
+    "La serie útil de entrenamiento tiene 96 meses, corta para una búsqueda "
     "de boosting. Finanzas necesita explicar el error y ver un rango, no un "
     "solo número. El bosque promedia árboles; la desviación estándar entre "
     "árboles es la banda de variabilidad. Los hiperparámetros quedan fijos "
@@ -72,8 +72,10 @@ def fit_model(raw: pd.DataFrame, seed: int = SEED) -> dict:
     """Entrena solo con años anteriores al corte y evalúa los dos años finales."""
     origin_year = int(raw["month"].dt.year.min())
     featured = build_features(raw)
-    usable, warmup_dropped = drop_warmup_rows(featured)
-    train, test = split_train_test(usable, origin_year=origin_year)
+    # Los rezagos sin historia son NaN estructurales. StandardScaler los
+    # ignora al ajustar y el bosque admite NaN de forma nativa (sklearn >= 1.4).
+    # Se conservan los ingresos observados de los primeros doce meses.
+    train, test = split_train_test(featured, origin_year=origin_year)
     scaler = StandardScaler()
     scaler.fit(_matrix(train))
     model = make_model(seed)
@@ -97,7 +99,7 @@ def fit_model(raw: pd.DataFrame, seed: int = SEED) -> dict:
     return {
         "origin_year": origin_year,
         "cutoff_year": training_cutoff_year(origin_year),
-        "warmup_dropped": int(warmup_dropped),
+        "warmup_dropped": 0,
         "train": train,
         "test": test,
         "model": model,

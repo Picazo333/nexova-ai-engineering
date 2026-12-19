@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import json
+
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
 
-from pipelines.build_features import FEATURE_COLUMNS, build_features, drop_warmup_rows
+from pipelines.build_features import FEATURE_COLUMNS, build_features
 from pipelines.load_sales import TARGET_COLUMN, repo_root
 from pipelines.metrics import mean_squared_error
 from pipelines.plots import ACTION, INFO, INK, MUTED, SUBTLE, _apply_style, choose_font
@@ -156,7 +158,7 @@ class Evaluation:
 def prepared_frames(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Mismo corte que el ajuste: origen de la serie cruda, 8 años y 2 años."""
     origin_year = int(raw["month"].dt.year.min())
-    usable, _dropped = drop_warmup_rows(build_features(raw))
+    usable = build_features(raw)
     return split_train_test(usable, origin_year=origin_year)
 
 
@@ -229,10 +231,10 @@ def features_ignore_future(raw: pd.DataFrame, frame: pd.DataFrame, cutoff: pd.Ti
     future = masked["month"] >= cutoff
     for column in LEVEL_COLUMNS:
         masked.loc[future, column] = np.nan
-    rebuilt, _dropped = drop_warmup_rows(build_features(masked))
+    rebuilt = build_features(masked)
     original = frame.loc[frame["month"] < cutoff, ["month", *FEATURE_COLUMNS]]
-    comparison = original.merge(rebuilt, on="month", how="left", suffixes=("_full", "_cut"))
-    if len(comparison) != len(original) or comparison[FEATURE_COLUMNS[0] + "_cut"].isna().any():
+    comparison = original.merge(rebuilt, on="month", how="inner", validate="one_to_one", suffixes=("_full", "_cut"))
+    if len(comparison) != len(original):
         return False
     for column in FEATURE_COLUMNS:
         left = comparison[f"{column}_full"].to_numpy(dtype=float)
@@ -277,7 +279,14 @@ def fit_window(
     pred_train = model.predict(x_train)
     pred_val = model.predict(x_val)
     lag12_val = seasonal_naive(raw, val_view["month"])
-    lag12_train = seasonal_naive(raw, train_view["month"])
+    # No existe un año previo para las primeras doce filas. El bosque
+    # conserva las 96, el diagnóstico estacional solo usa meses comparables.
+    comparables = train_view["revenue_lag_12"].notna().to_numpy()
+    lag12_train = seasonal_naive(raw, train_view.loc[comparables, "month"])
+    vistos = np.asarray(scaler.n_samples_seen_)
+    esperados = _matrix(train_view).notna().sum().to_numpy()
+    if not np.all(vistos == esperados):
+        raise ValueError("Recuento de observaciones del escalador incoherente")
     if not np.allclose(lag12_val, val_view["revenue_lag_12"].to_numpy(dtype=float)):
         raise ValueError("revenue_lag_12 no coincide con y(t−12).")
     signed = pred_val - y_val
@@ -291,12 +300,12 @@ def fit_window(
         val_mae=_mae(y_val, pred_val),
         lag12_val_rmse=_rmse(y_val, lag12_val),
         lag12_val_mae=_mae(y_val, lag12_val),
-        lag12_train_rmse=_rmse(y_train, lag12_train),
+        lag12_train_rmse=_rmse(y_train[comparables], lag12_train),
         mean_signed_val=float(np.mean(signed)),
         signed_sum=float(np.sum(signed)),
         august_signed_sum=august_sum,
         august_count=august_count,
-        scaler_seen=int(scaler.n_samples_seen_),
+        scaler_seen=int(vistos.max()),
         n_estimators=int(model.n_estimators),
         max_depth=int(model.max_depth) if model.max_depth is not None else 0,
         min_samples_leaf=int(model.min_samples_leaf),
@@ -562,6 +571,11 @@ def corrective_action(
 
 
 def render_report(result: Evaluation) -> str:
+    pronostico = json.loads((repo_root() / "output/metrics.json").read_text())
+    if (pronostico["split"]["train_start"] != _iso(result.train_start)
+            or pronostico["split"]["test_start"] != _iso(result.held_out_start)):
+        raise ValueError("Las fechas del pronóstico y la evaluación deben coincidir")
+    rmse_prueba = pronostico["test_metrics"]["rmse_usd"]
     diagnosis = result.diagnosis
     label = _label_es(diagnosis.label)
     rmse_mean, rmse_std = mean_and_std([fold.val_rmse for fold in result.folds])
@@ -611,9 +625,11 @@ No es {other}. La etiqueta sale de la curva de aprendizaje y de la validación c
 
 ## Qué se reutiliza
 
+Se conservan los 96 meses. El bosque admite los rezagos sin historia como valores ausentes. La referencia de entrenamiento y(t−12) solo se calcula cuando existe observación del año anterior. Cada predicción de validación utiliza la historia observada hasta el mes anterior.
+
 El protocolo usa el mismo `RandomForestRegressor` que `pipelines/train_sales_model.py`: {N_ESTIMATORS} árboles, max_depth={MAX_DEPTH}, min_samples_leaf={MIN_SAMPLES_LEAF}, max_features='sqrt', random_state={SEED}, n_jobs=1. El escalador es `StandardScaler` ajustado solo con las filas de entrenamiento de cada ventana. Las features son las de `FEATURE_COLUMNS`: lags, rolling causal y calendario. El corte es el de `split_train_test`: 8 años de entrenamiento y 2 de prueba, con origen en el primer año de `data/raw/nexova_sales.csv`.
 
-Esta corrida no modifica hiperparámetros, no reescribe el CSV y no mete {_iso(result.held_out_start)}–{_iso(result.held_out_end)} en ningún fold. El entrenamiento disponible va de {_iso(result.train_start)} a {_iso(result.train_end)}. En `output/metrics.md` el mismo bosque, sin reajuste, tiene en 2024–2025 un RMSE de 67,918.02 USD y y(t−12) uno de 56,481.58 USD. Esos 24 meses no se recalculan aquí y no entran en los folds. El objetivo sigue siendo `revenue_usd` de `business_line=consolidated`. Las otras columnas del briefing son `month`, `active_contracts` y `avg_contract_value_usd`.
+Esta corrida no modifica hiperparámetros, no reescribe el CSV y no mete {_iso(result.held_out_start)}–{_iso(result.held_out_end)} en ningún fold. El entrenamiento disponible va de {_iso(result.train_start)} a {_iso(result.train_end)}. En `output/metrics.md` el mismo bosque, sin reajuste, tiene en 2024–2025 un RMSE de {_usd(rmse_prueba)} USD. Esos 24 meses no se recalculan aquí y no entran en los folds. El objetivo sigue siendo `revenue_usd` de `business_line=consolidated`. Las otras columnas del briefing son `month`, `active_contracts` y `avg_contract_value_usd`.
 
 ## Validación cruzada
 
@@ -621,7 +637,7 @@ Esta corrida no modifica hiperparámetros, no reescribe el CSV y no mete {_iso(r
 
 Las features de lag y rolling se construyen con `shift` antes del corte, igual que en el ajuste. Para cada fold se vuelve a construir la matriz después de poner a nulo `revenue_usd`, `active_contracts` y `avg_contract_value_usd` desde el primer mes de validación en adelante. Las features de las filas de entrenamiento no cambian. Eso es el control de fuga: si un lag o un rolling del entrenamiento mirara el bloque siguiente, el nulo lo movería. El control pasó en los {result.n_splits} folds.
 
-La referencia de cada fold es y(t−12): el `revenue_usd` del mismo mes un año antes, leído de la serie cruda. Coincide con la columna `revenue_lag_12`. No es un segundo modelo. Es el baseline estacional del pronóstico de 035, repetido dentro del entrenamiento.
+La referencia de cada fold es y(t−12): el `revenue_usd` del mismo mes un año antes, leído de la serie cruda. Coincide con la columna `revenue_lag_12`. No es un segundo modelo. En esta evaluación se agrega una referencia anual. El pronóstico de 035 informa la comparación a un mes.
 
 | Fold | Entrenamiento | Validación | RMSE entreno / validación | MAE entreno / validación | RMSE y(t−12) | MAE y(t−12) | Sesgo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -771,7 +787,7 @@ def plot_learning_curve(result: Evaluation, path) -> None:
     figure.text(
         0.01,
         0.012,
-        "Curva dentro del entrenamiento 2017–2023. 2024–2025 no entra. "
+        "Curva del entrenamiento 2016–2023. Prueba reservada en 2024–2025. "
         "y(t−12) es referencia, no un segundo modelo. "
         f"Fuente: data/raw/nexova_sales.csv. Tipografía: {result.font_name}.",
         color=MUTED,

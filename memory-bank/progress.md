@@ -64,3 +64,7 @@ Current evidence:
 
 ## Deferred
 Backend, DB, RAG, persistent agents, multi-agent orchestration and other engineering extensions remain deferred unless a later milestone activates them. Public Vercel production publishing is independent of the academic delivery lock and must not trigger a visual redesign.
+
+### N55 · Comprobación contra el candidato de N54
+
+Rama de ensayo que reúne los candidatos sin fusionar sus PR. Se volvió a generar la curva y el informe con 96 meses, cinco cortes de 16 meses y el entorno del pronóstico. Pasaron 23 pruebas de series temporales, características y partición. Mantener el pronóstico sujeto a revisión técnica.
