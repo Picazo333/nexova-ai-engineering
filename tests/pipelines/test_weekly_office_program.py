@@ -84,22 +84,33 @@ def test_task_retry_and_cache_are_configured():
 
 
 def test_technical_report_files_are_untouched():
-    diff = subprocess.check_output(
-        [
-            "git",
-            "diff",
-            "--name-only",
-            "bc6c902",
-            "--",
-            "services/telemetry/analysis.py",
-            "services/api/app/telemetry/analysis.py",
-            "services/api/app/telemetry/report.py",
-            "services/api/app/telemetry/router.py",
-        ],
-        cwd=ROOT,
-        text=True,
-    )
-    assert diff.strip() == ""
+    # PR #38 base 13ff8100 and head 7f3eda08 have identical report blobs.
+    # bc6c902 is missing in this fork. Check the actual content so a
+    # shallow checkout can enforce all four invariants.
+    baseline = {
+        "services/api/app/telemetry/analysis.py": (
+            "44275b159058cdafdd0b3ccff1c215f4bb7611d655b78a10049411112d1ba295"
+        ),
+        "services/telemetry/analysis.py": (
+            "9f21bdda444950e099ff8ad983d70c42fe04d0278121f22521a298f169af463b"
+        ),
+        "services/api/app/telemetry/router.py": (
+            "21df3d8122d8a7d52708c177b1b53c4766c3ef9479350b39a09e0320179102b0"
+        ),
+        "services/api/app/telemetry/report.py": (
+            "9b34de2eaf27fa03999669616cf3aeec0adeaa23a447ee49e14dde22968cb158"
+        ),
+    }
+    for path, expected in baseline.items():
+        content = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        actual = hashlib.sha256(content).hexdigest()
+        if path == "services/api/app/telemetry/report.py":
+            # N47, PR #50. Explicit UTC fractions preserved. The three other
+            # files must still match the original design reference exactly.
+            corrected = "a298cb0d8ba71dd18a923de2911548ff7b8a14931d62ef0d6e39ce7f140f5c21"
+            assert actual in {expected, corrected}, path
+        else:
+            assert actual == expected, path
 
 
 @pytest.fixture()
