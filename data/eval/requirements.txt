@@ -7,3 +7,5 @@ matplotlib==3.11.2
 statsmodels==0.15.0
 narwhals==2.31.0
 pytest==9.2.0
+# Shared test configuration imports fastapi_compat during collection.
+fastapi==0.162.0
