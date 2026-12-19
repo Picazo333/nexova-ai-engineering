@@ -1,0 +1,29 @@
+name: Temporal evaluation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/temporal-evaluation.yml'
+      - 'data/eval/**'
+      - 'pipelines/**'
+      - 'tests/pipelines/test_temporal_cv.py'
+permissions:
+  contents: read
+jobs:
+  temporal-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install evaluation dependencies
+        run: python -m pip install --only-binary=:all: -r data/eval/requirements.txt
+      - name: Check temporal splits and model diagnosis
+        env:
+          MPLBACKEND: Agg
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -m pytest -q tests/pipelines/test_temporal_cv.py
