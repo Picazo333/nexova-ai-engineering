@@ -12,8 +12,10 @@ Comprueba el pronóstico de ingreso mensual de Nexova antes de llevarlo a stagin
 `TimeSeriesSplit` arma cinco folds cronológicos solo con los años de entrenamiento. 2024–2025 queda fuera. Cada fold publica MAE y RMSE del bosque y del baseline estacional y(t−12). La métrica principal es el RMSE de validación, como media ± desviación estándar muestral. La curva y el diagnóstico se generan con:
 
 ```bash
-uv run python scripts/evaluate_regression_model.py
-uv run pytest tests/pipelines/test_temporal_cv.py
+python3.12 -m venv .venv-eval
+.venv-eval/bin/python -m pip install -r data/eval/requirements.txt
+.venv-eval/bin/python scripts/evaluate_regression_model.py
+.venv-eval/bin/python -m pytest -q tests/pipelines/test_temporal_cv.py
 ```
 
 Salidas en esta carpeta: `evaluation_report.md`, `learning_curve.png` y `cv_stability.png`. No se guarda la matriz de features. El script la recalcula. English: [README.md](./README.md).

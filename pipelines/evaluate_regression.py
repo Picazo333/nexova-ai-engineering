@@ -673,8 +673,10 @@ Esta entrega no aplica el cambio. El modelo, las features y el split de 035 sigu
 ## Cómo reproducir
 
 ```bash
-uv run python scripts/evaluate_regression_model.py
-uv run pytest tests/pipelines/test_temporal_cv.py
+python3.12 -m venv .venv-eval
+.venv-eval/bin/python -m pip install -r data/eval/requirements.txt
+.venv-eval/bin/python scripts/evaluate_regression_model.py
+.venv-eval/bin/python -m pytest -q tests/pipelines/test_temporal_cv.py
 ```
 
 Salidas: `data/eval/evaluation_report.md`, `data/eval/learning_curve.png` y `data/eval/cv_stability.png`. No se guarda una matriz de features. El script la recalcula.
