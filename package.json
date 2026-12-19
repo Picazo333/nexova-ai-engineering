@@ -8,8 +8,8 @@
     "build": "tsc",
     "demo": "tsx src/demo.ts",
     "demo:node": "tsc && node dist/demo.js",
-    "dev:website": "npm run dev --workspace @nexova/website",
-    "dev:backoffice": "npm run dev --workspace @nexova/backoffice",
+    "dev:website": "npm run dev --workspace uis/website",
+    "dev:backoffice": "npm run dev --workspace uis/backoffice",
     "check": "npm run typecheck && npm run build"
   },
   "devDependencies": {

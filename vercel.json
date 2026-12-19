@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "npm install --no-audit --no-fund",
-  "buildCommand": "npm run build --workspace @nexova/website",
-  "outputDirectory": "uis/website/.next"
+  "installCommand": "npm install --no-audit --no-fund && npm --prefix uis/portal ci --no-audit --no-fund",
+  "buildCommand": "npm run build --workspace uis/website",
+  "outputDirectory": "uis/portal/.next"
 }
