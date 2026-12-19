@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./PerformanceScreen.module.css";
 import { useEffect, useId, useState, type FormEvent } from "react";
 
 import { EmptyState, ErrorBanner, LoadingState } from "@/components/AsyncStatus";
@@ -101,12 +102,12 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
   const costMax = maxByCurrency(entries);
 
   return (
-    <main id="contenido" className="panel">
+    <main id="contenido" className={`panel ${styles.report}`}>
       <div className="wrap">
+        <p className={styles.eyebrow}>Nexova · Operaciones</p>
         <h1>Informe semanal de oficina y programa</h1>
         <p className="lead">
-          Laura y Elena leen aquí el rendimiento de Valencia y Miami. Cada fila es una oficina, un programa y una
-          semana. El euro y el dólar no se suman.
+          Compara costes, entregas y faltantes por programa. Los importes se muestran por separado en euros y dólares.
         </p>
         <form className="report-form" onSubmit={onSubmit}>
           <div className="field">
@@ -115,7 +116,7 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
               id={weekId}
               name="week_start"
               type="text"
-              inputMode="numeric"
+              inputMode="text"
               autoComplete="off"
               placeholder="AAAA-MM-DD"
               value={draft}
@@ -127,7 +128,7 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
               }}
             />
             <p id={`${weekId}-hint`} className="note">
-              Déjalo vacío para ver la última semana calculada. El lunes es el <span className="mono">week_start</span>.
+              Usa AAAA-MM-DD o deja el campo vacío para ver la última semana disponible.
             </p>
             {fieldError ? (
               <p id={`${weekId}-error`} className="field-error" role="alert">
@@ -180,17 +181,17 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
               {report.week_start ? (
                 <>
                   {" "}
-                  <span className="mono">week_start {report.week_start}</span>
+                  <span className={styles.date}>{report.week_start}</span>
                 </>
               ) : null}
             </p>
             <aside className="reading">
               <h2>Qué mirar esta semana</h2>
               <p>
-                <strong>Shortage Frequency</strong> más alta: {reading.shortage}
+                <strong>Mayor frecuencia de faltantes</strong><br />{reading.shortage}
               </p>
               <p>
-                <strong>Material Cost per Office/Programme</strong> más alto, sin mezclar monedas:
+                <strong>Mayor coste de materiales por moneda</strong>
               </p>
               <ul>
                 {reading.costs.map((line) => (
@@ -198,38 +199,37 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
                 ))}
               </ul>
             </aside>
-            <div className="table-scroll" tabIndex={0} aria-label="Tabla del informe semanal. Desplaza en horizontal si no cabe.">
-              <table>
-                <caption>
-                  Material Cost per Office/Programme, Kits Delivered, Shortage Frequency y Cost Variance Frequency
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Oficina</th>
-                    <th scope="col">Programa</th>
-                    <th scope="col">Moneda</th>
+            <div className="table-scroll">
+              <table role="table">
+                <caption>Resultados por oficina y programa</caption>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Oficina</th>
+                    <th role="columnheader" scope="col">Programa</th>
+                    <th role="columnheader" scope="col">Moneda</th>
                     {KPI_FIELDS.map((kpi) => (
-                      <th key={kpi.field} scope="col">
+                      <th role="columnheader" key={kpi.field} scope="col">
                         {kpi.name}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {entries.map((entry) => (
-                    <tr key={`${entry.office}-${entry.programme_id}-${entry.currency}`}>
-                      <th scope="row">{officeLabel(entry.office)}</th>
-                      <td>{programmeLabel(entry.programme_id)}</td>
-                      <td>{entry.currency}</td>
-                      <td>{formatMaterialCost(entry.total_material_cost, entry.currency)}</td>
-                      <td>{formatCount(entry.kits_delivered_count)}</td>
-                      <td>{formatCount(entry.shortage_events_count)}</td>
-                      <td>{formatCount(entry.cost_variance_events_count)}</td>
+                    <tr role="row" key={`${entry.office}-${entry.programme_id}-${entry.currency}`}>
+                      <th role="rowheader" scope="row">{officeLabel(entry.office)}</th>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Programa</span><span>{programmeLabel(entry.programme_id)}</span></td>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Moneda</span><span>{entry.currency}</span></td>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Materiales</span><span>{formatMaterialCost(entry.total_material_cost, entry.currency)}</span></td>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Kits entregados</span><span>{formatCount(entry.kits_delivered_count)}</span></td>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Faltantes</span><span>{formatCount(entry.shortage_events_count)}</span></td>
+                      <td role="cell"><span className={styles.key} aria-hidden="true">Variaciones de coste</span><span>{formatCount(entry.cost_variance_events_count)}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <div className={styles.charts}>
             {KPI_FIELDS.map((kpi) => (
               <section key={kpi.field} className="kpi-block" aria-labelledby={`kpi-${kpi.field}`}>
                 <h2 id={`kpi-${kpi.field}`}>{kpi.name}</h2>
@@ -251,6 +251,7 @@ export function PerformanceScreen({ initialWeek = "", initialReport = null, init
                 </ul>
               </section>
             ))}
+            </div>
           </>
         ) : null}
       </div>
