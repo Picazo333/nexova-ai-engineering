@@ -115,7 +115,7 @@ Corte en {split["cutoff_year"]}: los años anteriores a ese corte son entrenamie
 | Entrenamiento | {split["train_rows"]} | {split["train_start"]} | {split["train_end"]} | {", ".join(str(year) for year in split["train_years"])} |
 | Prueba | {split["test_rows"]} | {split["test_start"]} | {split["test_end"]} | {", ".join(str(year) for year in split["test_years"])} |
 
-Se descartaron {split["warmup_rows_dropped"]} meses iniciales porque el lag de 12 meses y el rolling de 12 meses no tienen pasado suficiente. Esos meses son 2016. No se movieron a la prueba. El escalador se ajustó solo con el entrenamiento.
+Se conservan los {split["train_rows"]} meses de entrenamiento. El escalador se ajusta con los valores disponibles de ese periodo. El bosque admite los rezagos sin historia como ausentes. Cada predicción mensual usa únicamente observaciones anteriores al mes pronosticado. El modelo permanece fijo durante los dos años de prueba.
 
 ## Modelo
 

@@ -10,7 +10,6 @@ from pipelines.build_features import (
     CALENDAR_COLUMNS,
     FEATURE_COLUMNS,
     build_features,
-    drop_warmup_rows,
 )
 from pipelines.load_sales import clean_frame, load_official_sales
 from pipelines.train_sales_model import SEED, fit_model
@@ -93,8 +92,8 @@ def test_model_is_trained_on_lag_rolling_and_calendar_features():
     assert model.random_state == SEED
     assert model.n_features_in_ == len(FEATURE_COLUMNS)
     assert set(prepared["feature_columns"]) == set(FEATURE_COLUMNS)
-    usable, _dropped = drop_warmup_rows(build_features(raw))
+    assert len(prepared["train"]) == 96
     assert len(prepared["predicted"]) == 24
     assert prepared["test"]["month"].min() == pd.Timestamp("2024-01-01")
     assert prepared["train"]["month"].max() < prepared["test"]["month"].min()
-    assert len(usable) == len(prepared["train"]) + len(prepared["test"])
+    assert len(raw) == len(prepared["train"]) + len(prepared["test"])

@@ -130,4 +130,5 @@ def load_official_sales(root: Path | None = None) -> tuple[pd.DataFrame, dict]:
             "No se entrena con una serie alterada o simulada."
         )
     assert_series_contract(frame)
+    notes["path"] = RAW_RELATIVE.as_posix()
     return frame, notes

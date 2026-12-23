@@ -6,12 +6,12 @@ _Versión en español: [README.es.md](./README.es.md)._
 
 ## Run
 
-From the repository root, with [uv](https://docs.astral.sh/uv/):
+From the repository root using Python 3.12 in a dedicated virtual environment.
 
 ```bash
-uv sync --all-groups
-uv run python scripts/train_sales_forecast.py
-uv run pytest
+python -m pip install -r pipelines/requirements-forecast.txt
+python scripts/train_sales_forecast.py
+python -m pytest --noconftest -q tests/pipelines/test_split.py tests/pipelines/test_features.py tests/pipelines/test_metrics.py tests/pipelines/test_reproducibility.py tests/pipelines/test_seasonal_baseline.py
 ```
 
 The training script writes:
@@ -31,7 +31,7 @@ The training script writes:
 
 Predict `revenue_usd` for `business_line=consolidated`. Training uses the first 8 calendar years of the raw series (2016–2023). The check uses the 2 most recent years (2024–2025). The split is chronological. Rows are not shuffled.
 
-The first 12 months are dropped after feature construction because a 12-month lag and a 12-month rolling window have no past yet. Those months are all of 2016. They are not moved into the test set. Usable training rows are 2017-01 through 2023-12 (84 months). The test set is 2024-01 through 2025-12 (24 months). The cutoff year is `origin_year + 8` (2024), and `origin_year` is taken from the raw file, not from the first row that survives the warmup.
+The split starts at the first observation and retains 96 training months and 24 test months. The forest is fitted once. Each one-month-ahead prediction uses only past observations. For example, the February 2024 prediction can use January 2024 as an observed lag.
 
 ## Features
 
@@ -45,7 +45,7 @@ All of these are inputs to `RandomForestRegressor`. The target column is not an 
 
 Same-month `active_contracts` and `avg_contract_value_usd` are not features. They describe the month being forecast.
 
-Null and blank cells in the raw columns are dropped before training. The official file has none (`rows_dropped_null = 0`). The warmup nulls created by lags are dropped and counted.
+The official CSV has no empty rows. Structural gaps in the first lags stay missing. The scaler fits each column on the available training values and the forest handles missing values natively. This keeps 2016 without filling from future months.
 
 `StandardScaler` is fit on the training rows only and then applied to the test rows. A random forest is invariant to a per-column affine rescaling, so the scaler does not change the forest's splits in substance. It is still fit on train only: the assignment asks for scaling across different magnitudes, and a later linear model must not see the test period.
 
@@ -53,7 +53,7 @@ Null and blank cells in the raw columns are dropped before training. The officia
 
 `RandomForestRegressor` from scikit-learn, not XGBoost.
 
-- **Size.** 84 training months is a short series. A depth-capped forest does not need a boosting search.
+- **Size.** 96 training months is a short series. A depth-capped forest does not need a boosting search.
 - **Explainability.** Finance asked for an error that can be explained, and for a range rather than one optimistic number. The forest averages trees. The band on the chart is the standard deviation across those trees.
 - **Tuning time.** Hyperparameters stay fixed: 400 trees, `max_depth=6`, `min_samples_leaf=2`, `random_state=42`, `n_jobs=1`. They are not chosen by looking at 2024–2025.
 
@@ -74,16 +74,16 @@ A lag-1 naive forecast (predict each test month with the previous month's actual
 
 ## Results and limitations
 
-The level PSI is 6.3753. That means 2024–2025 revenue sits above the training range, and a random forest does not extrapolate the trend. On the test set the highest prediction is 987,295.59 USD and the highest actual value is 1,145,988.88 USD.
+The level PSI is 6.3638. Revenue moved higher and the forest underestimated the peaks in January and February 2025. The shape PSI is 0.1575 after normalizing each year for diagnostics.
 
 On the same 24 months the forest is compared with a naive seasonal baseline: each month is predicted as revenue twelve months earlier, y(t−12). The model and its hyperparameters are unchanged.
 
 | Model | MSE (USD²) | RMSE (USD) |
 | --- | --- | --- |
-| Random Forest | 4,612,858,070.60 | 67,918.02 |
+| Random Forest | 4,925,816,363.25 | 70,184.16 |
 | Seasonal baseline y(t−12) | 3,190,168,976.25 | 56,481.58 |
 
-The random forest loses to that baseline on MSE and on RMSE.
+The seasonal baseline had a lower error over the 24 held-out months. We report the required forest alongside the stronger reference. Hyperparameters were fixed before evaluating those two years.
 
 ## Decomposition
 
@@ -102,8 +102,11 @@ The typeface is Arial or Helvetica when installed, otherwise Liberation Sans. Th
 ## Tests
 
 ```bash
-uv run pytest
+python -m pytest --noconftest -q tests/pipelines/test_split.py tests/pipelines/test_features.py tests/pipelines/test_metrics.py tests/pipelines/test_reproducibility.py tests/pipelines/test_seasonal_baseline.py
 ```
+
+The command isolates the five forecasting test files. Prefect tests run separately in their own environment.
+
 
 | File | What it locks |
 | --- | --- |
