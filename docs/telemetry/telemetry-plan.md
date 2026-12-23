@@ -825,6 +825,8 @@ Ejemplos listos para esa prueba: `docs/telemetry/examples/valid/` y los rechazos
 
 ## 12. Conteos para el PR
 
+Para revisar las cifras desde la raíz del repositorio, ejecuta `python -m unittest discover -s tests/telemetry -p test_plan_summary.py`. La prueba compara el catálogo de la sección 5 y este resumen con la versión del esquema que vive en el mismo commit. El plan anterior recogía 19 eventos. El vigésimo, `web_vital_recorded`, añade una medición de rendimiento en lote nocturno. Los cinco eventos del briefing se conservan.
+
 | | |
 | --- | --- |
 | Eventos | 20 |
