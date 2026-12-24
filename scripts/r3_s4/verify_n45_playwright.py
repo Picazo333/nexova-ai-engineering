@@ -102,14 +102,18 @@ def main() -> None:
                 submit.click()
         page.wait_for_timeout(1500)
 
+        # Wait up to 12s for the 10s fetch() batch flush timer on /login before navigating
+        for _ in range(26):
+            if captured:
+                break
+            page.wait_for_timeout(500)
+
         # 3. Navigate to /reporting -> emits page_load_recorded + section_viewed
         page.goto("http://127.0.0.1:3001/reporting", wait_until="networkidle")
         page.wait_for_timeout(1200)
         page.screenshot(path=str(png_path), full_page=False)
-
-        # Wait up to 12s for the 10s batch flush timer in TelemetryService
         for _ in range(24):
-            if captured:
+            if len(captured) >= 2:
                 break
             page.wait_for_timeout(500)
 
