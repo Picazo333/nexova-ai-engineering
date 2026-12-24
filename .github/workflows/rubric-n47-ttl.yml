@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install report dependencies
-        run: python -m pip install fastapi pydantic pandas sqlalchemy pytest httpx
+        run: python -m pip install -r services/api/requirements.txt pandas
       - name: Run N47 report & TTL tests
         env:
           PYTHONPATH: services/api
