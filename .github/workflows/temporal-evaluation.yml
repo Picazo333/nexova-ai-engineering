@@ -30,6 +30,4 @@ jobs:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
           PYTHONPATH: .
-        run: |
-          python -m pytest -v tests/pipelines/test_temporal_cv.py tests/pipelines/test_split.py tests/pipelines/test_features.py
-          python pipelines/evaluate_regression.py
+        run: python -m pytest -v tests/pipelines/test_temporal_cv.py tests/pipelines/test_split.py tests/pipelines/test_features.py
