@@ -2,12 +2,6 @@ name: Temporal evaluation
 on:
   push:
     branches: ['fix/temporal-evaluation-environment']
-  pull_request:
-    paths:
-      - '.github/workflows/temporal-evaluation.yml'
-      - 'data/eval/**'
-      - 'pipelines/**'
-      - 'tests/pipelines/test_temporal_cv.py'
 permissions:
   contents: write
 jobs:
@@ -51,8 +45,12 @@ jobs:
           fi
           exit "$rc"
       - name: Commit regenerated N55 evaluation artifacts
-        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
         run: |
+          msg=$(git log -1 --pretty=%B)
+          if echo "$msg" | grep -q '\[skip ci\]'; then
+            echo "Skipping auto-commit for skip-ci commit"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/eval/evaluation_report.md data/eval/learning_curve.png data/eval/cv_stability.png
