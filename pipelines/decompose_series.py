@@ -27,7 +27,7 @@ def decompose_revenue(df: pd.DataFrame):
         series,
         model=DECOMPOSE_MODEL,
         period=DECOMPOSE_PERIOD,
-        extrapolate_trend="period",
+        extrapolate_trend="freq",
     )
 
 

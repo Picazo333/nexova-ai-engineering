@@ -172,7 +172,11 @@ def test_cv_reports_mean_std_and_keeps_the_035_model(evaluation, raw_frame):
 
     prepared = fit_model(raw_frame)
     train, _test = prepared_frames(raw_frame)
-    assert list(train["month"]) == list(prepared["train"]["month"])
+    # N54 trains on the full 8-year window (2016-2023, 96 rows); temporal CV drops
+    # the 12 warmup months (2016) so every fold has a valid y(t-12) seasonal baseline.
+    assert set(train["month"]).issubset(set(prepared["train"]["month"]))
+    assert len(prepared["train"]) - len(train) == 12
+    assert train["month"].max() == prepared["train"]["month"].max()
     assert list(FEATURE_COLUMNS) == list(prepared["feature_columns"])
 
 
@@ -277,3 +281,35 @@ def test_report_and_figures_are_written(tmp_path, evaluation):
     assert stability.stat().st_size > 10_000
     assert curve.read_bytes().startswith(b"\x89PNG")
     assert paths["report"].endswith("evaluation_report.md")
+
+
+def test_evaluates_exact_n54_model_and_full_window():
+    """Confirm N55 evaluates the exact N54 Random Forest hyperparameters and 8-year window."""
+    import pipelines.evaluate_regression as ev
+    import pipelines.train_sales_model as tm
+    from pipelines.load_sales import load_official_sales
+
+    assert ev.SEED == tm.SEED == 42
+    assert ev.N_ESTIMATORS == tm.N_ESTIMATORS == 400
+    assert ev.MAX_DEPTH == tm.MAX_DEPTH == 6
+    assert ev.MIN_SAMPLES_LEAF == tm.MIN_SAMPLES_LEAF
+    assert ev.make_model is tm.make_model
+    sales, notes = load_official_sales()
+    assert len(sales) >= 96
+    assert notes["official_hash_matches"] is True
+
+
+def test_report_reads_exact_n54_metrics_and_explains_96_vs_84(evaluation):
+    import json
+    from pipelines.load_sales import repo_root
+
+    metrics = json.loads((repo_root() / "output" / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["split"]["train_rows"] == 96
+    assert metrics["split"]["test_rows"] == 24
+    assert metrics["test_metrics"]["rmse_usd"] == pytest.approx(70184.16034440785)
+    report = render_report(evaluation)
+    assert "70,184.16 USD" in report
+    assert "96 meses" in report
+    assert "84 meses" in report
+    assert "67,918.02" not in report
+    assert "56,481.58" not in report
