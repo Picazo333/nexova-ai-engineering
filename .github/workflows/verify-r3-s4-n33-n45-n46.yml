@@ -76,7 +76,7 @@ jobs:
           set -e
           mkdir -p /tmp/n45_data/auth /tmp/n45_data/suppliers /tmp/n45_data/incidents
           AUTH_DATA_DIR=/tmp/n45_data/auth SUPPLIERS_DATA_DIR=/tmp/n45_data/suppliers INCIDENTS_DATA_DIR=/tmp/n45_data/incidents \
-            PYTHONPATH=services/api python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/api.log 2>&1 &
+            PYTHONPATH=services/api:packages:packages/shared:. python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/api.log 2>&1 &
           API_PID=$!
           (cd uis/backoffice && npx next build && npx next start -H 127.0.0.1 -p 3001 >/tmp/ui.log 2>&1 &)
           for i in $(seq 1 90); do
