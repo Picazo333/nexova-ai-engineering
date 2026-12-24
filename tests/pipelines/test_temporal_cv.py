@@ -290,5 +290,6 @@ def test_evaluates_exact_n54_model_and_full_window():
     assert ev.MAX_DEPTH == tm.MAX_DEPTH == 6
     assert ev.MIN_SAMPLES_LEAF == tm.MIN_SAMPLES_LEAF
     assert ev.make_model is tm.make_model
-    sales = load_official_sales()
+    sales, notes = load_official_sales()
     assert len(sales) >= 96
+    assert notes["official_hash_matches"] is True
