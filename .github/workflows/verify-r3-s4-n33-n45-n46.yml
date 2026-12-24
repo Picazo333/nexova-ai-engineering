@@ -43,7 +43,10 @@ jobs:
           python -m playwright install chromium
       - name: Run A1 N33 full recovery + SMTP E2E + provider uncertainty tests
         run: |
-          (cd services/api && PYTHONPATH=. pytest -v --tb=short tests/test_password_recovery.py tests/test_n33_smtp_e2e.py) >/tmp/n33.log 2>&1 || { tail -n 35 /tmp/n33.log | while IFS= read -r l; do echo "::error::N33: $l"; done; exit 1; }
+          mkdir -p docs/evidence/r3-s4
+          EVID_DIR="$PWD/docs/evidence/r3-s4"
+          (cd services/api && R3_S4_EVIDENCE_DIR="$EVID_DIR" PYTHONPATH=. pytest -W ignore --tb=short -q tests/test_password_recovery.py tests/test_n33_smtp_e2e.py) >/tmp/n33.log 2>&1 || { cp /tmp/n33.log docs/evidence/r3-s4/n33_fail.log; grep -E "FAILED|ERROR|AssertionError|E   " /tmp/n33.log | head -n 10 | while IFS= read -r l; do echo "::error::N33: $l"; done; exit 1; }
+          rm -f docs/evidence/r3-s4/n33_fail.log
           tail -n 15 /tmp/n33.log
       - name: Run A2 N45 backoffice typecheck + unit + sealProperties tests
         working-directory: uis/backoffice
