@@ -1,0 +1,34 @@
+{
+  "block": "B_N46",
+  "entorno": "postgres:16_aislado_no_supabase_remoto",
+  "columns_count": 8,
+  "columns": [
+    "id",
+    "timestamp",
+    "service",
+    "event_type",
+    "level",
+    "value",
+    "message",
+    "tags"
+  ],
+  "indices_count": 4,
+  "indices": [
+    "telemetry_events_event_type_idx",
+    "telemetry_events_pkey",
+    "telemetry_events_tags_gin_idx",
+    "telemetry_events_timestamp_idx"
+  ],
+  "triggers": [
+    "telemetry_events_no_delete",
+    "telemetry_events_no_update"
+  ],
+  "rls_enabled": true,
+  "bulk_inserted": 3,
+  "select_count": 3,
+  "append_only_blocked": {
+    "UPDATE": true,
+    "DELETE": true,
+    "TRUNCATE": true
+  }
+}

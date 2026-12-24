@@ -1,0 +1,20 @@
+{
+  "block": "A1_N33",
+  "transport": "smtp_loopback_127.0.0.1",
+  "register_status": 201,
+  "forgot_known_status": 200,
+  "forgot_unknown_status": 200,
+  "forgot_identical_body": true,
+  "smtp_emails_after_first_pair": 1,
+  "smtp_subject": "Restablece tu =?utf-8?q?contrase=C3=B1a?= de Nexova",
+  "smtp_mail_from": "<onboarding@resend.dev>",
+  "smtp_rcpt_tos": [
+    "<n33.sintetico@nexova.example>"
+  ],
+  "reset_status": 200,
+  "login_new_status": 200,
+  "login_old_status": 401,
+  "reuse_rejected_status": 400,
+  "expired_rejected_status": 400,
+  "secrets_or_tokens_logged": false
+}
