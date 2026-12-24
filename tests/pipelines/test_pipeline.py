@@ -160,3 +160,17 @@ def _row(event_id, event_type, office="valencia", programme="b2b-sales", currenc
     if extra:
         tags.update(extra)
     return {"id": event_id, "timestamp": when, "event_type": event_type, "value": quantity, "tags": tags}
+
+
+
+def test_literal_pipeline_module_exposes_main_flow_and_subflows():
+    import data.pipelines.pipeline as pipeline_mod
+
+    assert isinstance(pipeline_mod.weekly_office_program_performance, Flow)
+    for name in (
+        "extract_weekly_office_program_events",
+        "transform_weekly_office_program_kpis",
+        "load_weekly_office_program_performance_report",
+        "write_weekly_office_program_eval",
+    ):
+        assert isinstance(getattr(pipeline_mod, name), Flow), name

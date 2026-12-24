@@ -23,7 +23,24 @@ _pythonpath = os.environ.get("PYTHONPATH", "")
 if str(_ROOT) not in _pythonpath.split(":"):
     os.environ["PYTHONPATH"] = str(_ROOT) if not _pythonpath else f"{_ROOT}:{_pythonpath}"
 
-from data.pipelines.weekly_office_program import run_weekly_office_program_performance  # noqa: E402
+from prefect import flow  # noqa: E402
+
+from data.pipelines.weekly_office_program import (  # noqa: E402
+    extract_weekly_office_program_events,
+    load_weekly_office_program_performance_report,
+    run_weekly_office_program_performance,
+    transform_weekly_office_program_kpis,
+    write_weekly_office_program_eval,
+)
+
+
+@flow(name="weekly_office_program_performance")
+def weekly_office_program_performance(
+    week_start: str | None = None,
+    now: str | None = None,
+) -> dict:
+    """Literal @flow entrypoint in data/pipelines/pipeline.py delegating to the 3+ subflows."""
+    return run_weekly_office_program_performance(week_start=week_start, now=now)
 
 
 def main(argv: list[str] | None = None) -> int:
