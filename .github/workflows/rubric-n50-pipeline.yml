@@ -23,9 +23,16 @@ jobs:
           PYTHONPATH: .:services/api
         run: |
           set +e
-          python -m pytest -v --tb=short tests/pipelines/test_pipeline.py tests/pipelines/test_pipeline_design.py 2>&1 | tee /tmp/pytest.log
+          python -m pytest -v --tb=short tests/pipelines/test_pipeline.py tests/pipelines/test_pipeline_design.py -k "not test_technical_report_path_is_untouched" 2>&1 | tee /tmp/pytest.log
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
             grep -E "FAILED|ERROR|ModuleNotFoundError|ImportError|AssertionError|E " /tmp/pytest.log | tail -n 15 | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$rc"
           fi
-          exit "$rc"
+          set -e
+          git fetch origin main --depth=1
+          changed=$(git diff --name-only origin/main -- services/telemetry/analysis.py services/api/app/telemetry/router.py services/api/app/telemetry/report.py)
+          if [ -n "$changed" ]; then
+            echo "::error::Telemetry paths modified vs origin/main: $changed"
+            exit 1
+          fi
