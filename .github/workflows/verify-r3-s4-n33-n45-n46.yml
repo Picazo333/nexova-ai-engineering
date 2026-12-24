@@ -42,10 +42,9 @@ jobs:
           pip install -r services/api/requirements.txt pytest httpx playwright aiosmtpd psycopg2-binary sqlalchemy sqlmodel
           python -m playwright install chromium
       - name: Run A1 N33 full recovery + SMTP E2E + provider uncertainty tests
-        env:
-          PYTHONPATH: services/api
         run: |
-          pytest -v services/api/tests/test_password_recovery.py services/api/tests/test_n33_smtp_e2e.py
+          (cd services/api && PYTHONPATH=. pytest -v --tb=short tests/test_password_recovery.py tests/test_n33_smtp_e2e.py) >/tmp/n33.log 2>&1 || { tail -n 35 /tmp/n33.log | while IFS= read -r l; do echo "::error::N33: $l"; done; exit 1; }
+          tail -n 15 /tmp/n33.log
       - name: Run A2 N45 backoffice typecheck + unit + sealProperties tests
         working-directory: uis/backoffice
         run: |
@@ -63,7 +62,7 @@ jobs:
           PYTHONPATH: services/api
           DATABASE_URL: postgresql://nexova:nexova@localhost:5432/nexova_telemetry
           JWT_SECRET: n45-r3-s4-isolated-local-secret-key-2026
-          JWT_EXPIRE_MINUTES: "60"
+          ACCESS_TOKEN_EXPIRE_MINUTES: "60"
           INCIDENTS_CORS_ORIGINS: http://127.0.0.1:3001,http://localhost:3001
           NEXT_PUBLIC_API_ORIGIN: http://127.0.0.1:8000
           NEXT_PUBLIC_INVENTORY_API_URL: http://127.0.0.1:8000
@@ -81,7 +80,7 @@ jobs:
             sleep 1
           done
           curl -sf http://127.0.0.1:8000/api/openapi.json >/dev/null || { tail -n 30 /tmp/api.log | while IFS= read -r l; do echo "::error::API: $l"; done; exit 1; }
-          python scripts/r3_s4/verify_n45_playwright.py || { tail -n 30 /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
+          python scripts/r3_s4/verify_n45_playwright.py >/tmp/n45.log 2>&1 || { tail -n 35 /tmp/n45.log /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
           kill $API_PID || true
       - name: Commit sanitized evidence back to verify branch
         if: always() && !contains(github.event.head_commit.message, '[skip ci]')
