@@ -331,3 +331,30 @@ def test_report_distinguishes_subsecond_windows(report_client: TestClient) -> No
     assert second["period"] == {"from": prefix + "300000Z", "to": prefix + "900000Z"}
     assert sum(r["count"] for r in second["metrics"]["events_per_day"]) == 3
     assert read("2026-11-06T09:00:00.200+01:00", prefix + "800Z") == first
+
+
+def test_report_cache_expires_after_60_seconds_with_monotonic_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.telemetry import report
+
+    report.clear_report_cache()
+    clock = [1000.0]
+    calls = {"n": 0}
+
+    def fake_build(start_date: datetime, end_date: datetime) -> dict:
+        calls["n"] += 1
+        return {"period": {"from": report.iso_utc(start_date), "to": report.iso_utc(end_date)}, "metrics": {"call": calls["n"]}}
+
+    monkeypatch.setattr(report, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(report, "build_report", fake_build)
+    start = datetime(2026, 11, 5, 0, 0, 0, tzinfo=timezone.utc)
+    end = datetime(2026, 11, 12, 0, 0, 0, tzinfo=timezone.utc)
+    try:
+        assert report.cached_report(start, end)["metrics"]["call"] == 1
+        clock[0] = 1059.9
+        assert report.cached_report(start, end)["metrics"]["call"] == 1
+        clock[0] = 1060.0
+        assert report.cached_report(start, end)["metrics"]["call"] == 2
+        clock[0] = 1090.0
+        assert report.cached_report(start, end)["metrics"]["call"] == 2
+    finally:
+        report.clear_report_cache()
