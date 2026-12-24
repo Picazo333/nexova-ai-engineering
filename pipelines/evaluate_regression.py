@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 import numpy as np
@@ -561,6 +562,12 @@ def corrective_action(
     )
 
 
+
+def _load_n54_reference() -> dict:
+    metrics_path = repo_root() / "output" / "metrics.json"
+    return json.loads(metrics_path.read_text(encoding="utf-8"))
+
+
 def render_report(result: Evaluation) -> str:
     diagnosis = result.diagnosis
     label = _label_es(diagnosis.label)
@@ -595,6 +602,18 @@ def render_report(result: Evaluation) -> str:
     fold_table = _fold_table(result)
     curve_table = _curve_table(result)
     gap_sentence = _gap_sentence(diagnosis)
+    n54 = _load_n54_reference()
+    n54_split = n54["split"]
+    n54_tm = n54["test_metrics"]
+    n54_train_rows = int(n54_split["train_rows"])
+    n54_train_start = n54_split["train_start"]
+    n54_train_end = n54_split["train_end"]
+    n54_test_start = n54_split["test_start"]
+    n54_test_end = n54_split["test_end"]
+    n54_rmse = _usd(float(n54_tm["rmse_usd"]))
+    n54_mae = _usd(float(n54_tm["mae_usd"]))
+    n54_lag1_rmse = _usd(float(n54_tm["baseline_lag1_rmse_usd"]))
+    cv_rows = n54_train_rows - 12
     return f"""# Evaluación técnica del pronóstico de ingresos
 
 Ticket: ¿el modelo tiene underfitting, overfitting o está bien ajustado? ¿Qué tan estable es si cambia el tramo de entrenamiento? ¿Qué acción correctiva concreta corresponde?
@@ -613,7 +632,7 @@ No es {other}. La etiqueta sale de la curva de aprendizaje y de la validación c
 
 El protocolo usa el mismo `RandomForestRegressor` que `pipelines/train_sales_model.py`: {N_ESTIMATORS} árboles, max_depth={MAX_DEPTH}, min_samples_leaf={MIN_SAMPLES_LEAF}, max_features='sqrt', random_state={SEED}, n_jobs=1. El escalador es `StandardScaler` ajustado solo con las filas de entrenamiento de cada ventana. Las features son las de `FEATURE_COLUMNS`: lags, rolling causal y calendario. El corte es el de `split_train_test`: 8 años de entrenamiento y 2 de prueba, con origen en el primer año de `data/raw/nexova_sales.csv`.
 
-Esta corrida no modifica hiperparámetros, no reescribe el CSV y no mete {_iso(result.held_out_start)}–{_iso(result.held_out_end)} en ningún fold. El entrenamiento disponible va de {_iso(result.train_start)} a {_iso(result.train_end)}. En `output/metrics.md` el mismo bosque, sin reajuste, tiene en 2024–2025 un RMSE de 67,918.02 USD y y(t−12) uno de 56,481.58 USD. Esos 24 meses no se recalculan aquí y no entran en los folds. El objetivo sigue siendo `revenue_usd` de `business_line=consolidated`. Las otras columnas del briefing son `month`, `active_contracts` y `avg_contract_value_usd`.
+Esta corrida no modifica hiperparámetros, no reescribe el CSV y no mete {_iso(result.held_out_start)}–{_iso(result.held_out_end)} en ningún fold. El ajuste de N54 (`output/metrics.json`) entrena sobre **{n54_train_rows} meses** ({n54_train_start} a {n54_train_end}) y mide los 24 meses reservados ({n54_test_start} a {n54_test_end}) con RMSE **{n54_rmse} USD**, MAE **{n54_mae} USD** y referencia lag-1 de **{n54_lag1_rmse} USD**. Para la validación cruzada temporal emparejada con el baseline estacional y(t−12), esta evaluación descarta los 12 meses de calentamiento (2016) y usa **{cv_rows} meses** ({_iso(result.train_start)} a {_iso(result.train_end)}). Esos 24 meses de prueba no se recalculan aquí y no entran en los folds. El objetivo sigue siendo `revenue_usd` de `business_line=consolidated`. Las otras columnas del briefing son `month`, `active_contracts` y `avg_contract_value_usd`.
 
 ## Validación cruzada
 

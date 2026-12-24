@@ -297,3 +297,19 @@ def test_evaluates_exact_n54_model_and_full_window():
     sales, notes = load_official_sales()
     assert len(sales) >= 96
     assert notes["official_hash_matches"] is True
+
+
+def test_report_reads_exact_n54_metrics_and_explains_96_vs_84(evaluation):
+    import json
+    from pipelines.load_sales import repo_root
+
+    metrics = json.loads((repo_root() / "output" / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["split"]["train_rows"] == 96
+    assert metrics["split"]["test_rows"] == 24
+    assert metrics["test_metrics"]["rmse_usd"] == pytest.approx(70184.16034440785)
+    report = render_report(evaluation)
+    assert "70,184.16 USD" in report
+    assert "96 meses" in report
+    assert "84 meses" in report
+    assert "67,918.02" not in report
+    assert "56,481.58" not in report
