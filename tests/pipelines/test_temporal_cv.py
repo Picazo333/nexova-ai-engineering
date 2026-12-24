@@ -277,3 +277,18 @@ def test_report_and_figures_are_written(tmp_path, evaluation):
     assert stability.stat().st_size > 10_000
     assert curve.read_bytes().startswith(b"\x89PNG")
     assert paths["report"].endswith("evaluation_report.md")
+
+
+def test_evaluates_exact_n54_model_and_full_window():
+    """Confirm N55 evaluates the exact N54 Random Forest hyperparameters and 8-year window."""
+    import pipelines.evaluate_regression as ev
+    import pipelines.train_sales_model as tm
+    from pipelines.load_sales import load_official_sales
+
+    assert ev.SEED == tm.SEED == 42
+    assert ev.N_ESTIMATORS == tm.N_ESTIMATORS == 400
+    assert ev.MAX_DEPTH == tm.MAX_DEPTH == 6
+    assert ev.MIN_SAMPLES_LEAF == tm.MIN_SAMPLES_LEAF
+    assert ev.make_model is tm.make_model
+    sales = load_official_sales()
+    assert len(sales) >= 96
