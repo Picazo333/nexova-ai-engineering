@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify-n33-n45-n46:
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -86,15 +86,3 @@ jobs:
           curl -sf http://127.0.0.1:8000/api/openapi.json >/dev/null || { tail -n 30 /tmp/api.log | while IFS= read -r l; do echo "::error::API: $l"; done; exit 1; }
           python scripts/r3_s4/verify_n45_playwright.py >/tmp/n45.log 2>&1 || { tail -n 35 /tmp/n45.log /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
           kill $API_PID || true
-      - name: Commit sanitized evidence back to verify branch
-        if: always() && !contains(github.event.head_commit.message, '[skip ci]')
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d docs/evidence/r3-s4 ]; then
-            git add docs/evidence/r3-s4
-            if ! git diff --cached --quiet; then
-              git commit -m "chore(r3-s4): store sanitized N33/N45/N46 evidence [skip ci]"
-              git push origin HEAD:refs/heads/verify/r3-s4-n33-n45-n46
-            fi
-          fi
