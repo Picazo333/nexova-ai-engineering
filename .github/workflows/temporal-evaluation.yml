@@ -16,7 +16,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install evaluation dependencies
-        run: python -m pip install --only-binary=:all: -r data/eval/requirements.txt
+        run: |
+          python -m pip install --only-binary=:all: -r data/eval/requirements.txt
       - name: Run temporal CV, split, features, and reproducibility suites
         env:
           MPLBACKEND: Agg
