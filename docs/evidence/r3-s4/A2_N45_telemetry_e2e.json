@@ -2,10 +2,67 @@
   "block": "A2_N45_AND_B_N46_LIVE",
   "ui_origin": "http://127.0.0.1:3001",
   "api_origin": "http://127.0.0.1:8000",
-  "captured_posts_count": 0,
-  "captured_statuses": [],
-  "captured_responses": [],
-  "envelope_checks": [],
+  "captured_posts_count": 1,
+  "captured_statuses": [
+    200
+  ],
+  "captured_responses": [
+    {
+      "received": 8,
+      "stored": 8,
+      "rejected": 0
+    }
+  ],
+  "envelope_checks": [
+    {
+      "event_type": "page_load_recorded",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "section_viewed",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "web_vital_recorded",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "web_vital_recorded",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "web_vital_recorded",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "login_failed",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "login_succeeded",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    },
+    {
+      "event_type": "section_viewed",
+      "has_all_8_keys": true,
+      "missing_keys": [],
+      "forbidden_nested_found": []
+    }
+  ],
   "mixed_batch_check": {
     "status": 200,
     "body": {
