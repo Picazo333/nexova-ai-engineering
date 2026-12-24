@@ -1,0 +1,30 @@
+{
+  "block": "A2_N45_AND_B_N46_LIVE",
+  "ui_origin": "http://127.0.0.1:3001",
+  "api_origin": "http://127.0.0.1:8000",
+  "captured_posts_count": 0,
+  "captured_statuses": [],
+  "captured_responses": [],
+  "envelope_checks": [],
+  "mixed_batch_check": {
+    "status": 200,
+    "body": {
+      "received": 5,
+      "stored": 3,
+      "rejected": 2
+    }
+  },
+  "pg16_total_rows": 15,
+  "pg16_distinct_event_types": [
+    "api_latency_recorded",
+    "inbound_order_created",
+    "login_failed",
+    "login_succeeded",
+    "outbound_order_created",
+    "page_load_recorded",
+    "section_viewed",
+    "web_vital_recorded"
+  ],
+  "screenshot": "docs/evidence/r3-s4/A2_N45_ui_network.png",
+  "har_file": "docs/evidence/r3-s4/A2_N45_sanitized.har"
+}
