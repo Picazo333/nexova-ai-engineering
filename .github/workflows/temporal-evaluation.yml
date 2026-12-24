@@ -30,4 +30,11 @@ jobs:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
           PYTHONPATH: .
-        run: python -m pytest -v tests/pipelines/test_temporal_cv.py tests/pipelines/test_split.py tests/pipelines/test_features.py
+        run: |
+          set +e
+          python -m pytest -v --tb=short tests/pipelines/test_temporal_cv.py tests/pipelines/test_split.py tests/pipelines/test_features.py 2>&1 | tee /tmp/pytest.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|ERROR|ModuleNotFoundError|ImportError|AssertionError|E " /tmp/pytest.log | tail -n 15 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$rc"
