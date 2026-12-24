@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.config import telemetry_endpoint
 from app.telemetry.analysis import TelemetryReportError
-from app.telemetry.report import cached_report, resolve_period
+from app.telemetry.report import cached_report_for_query
 from app.telemetry.schemas import TelemetryEvent
 from app.telemetry.store import TelemetryStoreError, insert_events, timestamp_of
 from app.telemetry.validate import EventRejected, parse_event
@@ -104,11 +104,9 @@ def read_report(
     end_date: datetime | None = Query(default=None),
 ) -> dict[str, Any]:
     try:
-        start, end = resolve_period(start_date, end_date)
+        return cached_report_for_query(start_date, end_date)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="El periodo tiene que empezar antes de terminar.") from exc
-    try:
-        return cached_report(start, end)
     except TelemetryReportError as exc:
         logger.error("telemetry report_failed %s", type(exc).__name__)
         raise HTTPException(status_code=503, detail="La telemetría no tiene base de datos.") from exc
