@@ -34,6 +34,10 @@ class MailerError(Exception):
     """The message was not handed to a transport."""
 
 
+class MailerTransportError(MailerError):
+    """The provider request failed before acknowledgement; do not retry here."""
+
+
 class MailerNotConfigured(MailerError):
     """The selected provider has no API key in the environment."""
 
@@ -180,29 +184,44 @@ def _mock_send(message: EmailMessage) -> None:
             break
 
 
+def _post_provider(
+    provider: str,
+    url: str,
+    *,
+    headers: dict[str, str],
+    payload: dict,
+) -> None:
+    """Treat transport uncertainty and every non-2xx status as non-delivery."""
+    try:
+        response = httpx.post(url, headers=headers, json=payload, timeout=10.0)
+    except httpx.RequestError as exc:
+        # Do not log or chain the exception message: it may include request data.
+        logger.error("%s email transport error type=%s", provider, type(exc).__name__)
+        raise MailerTransportError("email transport unavailable") from None
+    if not 200 <= response.status_code < 300:
+        logger.error("%s rejected a message status=%s", provider, response.status_code)
+        raise MailerDeliveryError(response.status_code)
+
+
 def _resend_send(message: EmailMessage) -> None:
     key = _key("RESEND_API_KEY")
     if not key:
         raise MailerNotConfigured("RESEND_API_KEY")
-    response = httpx.post(
-        RESEND_URL,
+    _post_provider(
+        "resend", RESEND_URL,
         headers={
             "Authorization": f"Bearer {key}",
             "Accept": "application/json",
             "Content-Type": "application/json",
         },
-        json={
+        payload={
             "from": from_header(),
             "to": [message.to],
             "subject": message.subject,
             "text": message.text,
             "html": message.html,
         },
-        timeout=10.0,
     )
-    if response.status_code >= 400:
-        logger.error("resend rejected a message status=%s", response.status_code)
-        raise MailerDeliveryError(response.status_code)
 
 
 def _sendgrid_send(message: EmailMessage) -> None:
@@ -210,13 +229,13 @@ def _sendgrid_send(message: EmailMessage) -> None:
     if not key:
         raise MailerNotConfigured("SENDGRID_API_KEY")
     email, name = parse_from(from_header())
-    response = httpx.post(
-        SENDGRID_URL,
+    _post_provider(
+        "sendgrid", SENDGRID_URL,
         headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
         },
-        json={
+        payload={
             "personalizations": [{"to": [{"email": message.to}]}],
             "from": {"email": email, "name": name},
             "subject": message.subject,
@@ -225,11 +244,7 @@ def _sendgrid_send(message: EmailMessage) -> None:
                 {"type": "text/html", "value": message.html},
             ],
         },
-        timeout=10.0,
     )
-    if response.status_code >= 400:
-        logger.error("sendgrid rejected a message status=%s", response.status_code)
-        raise MailerDeliveryError(response.status_code)
 
 
 

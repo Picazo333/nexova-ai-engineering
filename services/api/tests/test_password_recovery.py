@@ -481,3 +481,52 @@ def test_sendgrid_builder_posts_without_a_network_socket(
                 html="<p>enlace</p>",
             )
         )
+
+
+@pytest.mark.parametrize(
+    ("provider", "key_name"),
+    [("resend", "RESEND_API_KEY"), ("sendgrid", "SENDGRID_API_KEY")],
+)
+@pytest.mark.parametrize("failure", ["connect", "timeout", "redirect"])
+def test_provider_uncertainty_preserves_200_and_revokes_reset_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+    provider: str, key_name: str, failure: str,
+) -> None:
+    """A real HTTP transport error is represented by a local stub; never opens a socket."""
+    import httpx
+
+    calls = 0
+    canary = "local-only-transport-canary"
+    marker = "local-test-key-not-provider"
+
+    def fake_post(_url: str, **_kwargs: object) -> object:
+        nonlocal calls
+        calls += 1
+        if failure == "connect":
+            raise httpx.ConnectError(canary)
+        if failure == "timeout":
+            raise httpx.ReadTimeout(canary)
+
+        class Response:
+            status_code = 302
+
+        return Response()
+
+    monkeypatch.setattr("app.auth.mailer.httpx.post", fake_post)
+    monkeypatch.setenv("EMAIL_TRANSPORT", provider)
+    monkeypatch.setenv(key_name, marker)
+    register(client, "uncertain@nexova.test")
+    known = client.post("/auth/forgot-password", json={"email": "uncertain@nexova.test"})
+    unknown = client.post("/auth/forgot-password", json={"email": "unknown@nexova.test"})
+    assert known.status_code == unknown.status_code == 200
+    assert known.content == unknown.content
+    assert known.json() == {"message": FORGOT}
+    assert calls == 1  # no retry, no outbound attempt for a missing account
+    assert mock_outbox() == []
+    with auth_lock():
+        rows = reset_tokens_table().all()
+    assert len(rows) == 1
+    assert rows[0]["used_at"] is not None
+    assert "token" not in rows[0]
+    assert marker not in known.text and canary not in known.text
+    assert marker not in caplog.text and canary not in caplog.text

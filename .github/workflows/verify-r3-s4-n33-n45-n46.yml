@@ -1,20 +1,24 @@
-name: Verify r3/s4 A1 N33 SMTP, A2 N45 UI HAR/PNG, B N46 PG16
+name: Verify r3-s4 N33 N45 N46
+
 on:
   push:
-    branches: ['verify/r3-s4-n33-n45-n46']
+    branches:
+      - verify/r3-s4-n33-n45-n46
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   verify-n33-n45-n46:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_USER: nexova
-          POSTGRES_PASSWORD: nexova_test_password
-          POSTGRES_DB: nexova_test
+          POSTGRES_PASSWORD: nexova
+          POSTGRES_DB: nexova_telemetry
         ports:
           - 5432:5432
         options: >-
@@ -25,50 +29,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: verify/r3-s4-n33-n45-n46
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
       - name: Install backend + Playwright dependencies
         run: |
-          python -m pip install -r services/api/requirements.txt pandas prefect playwright
+          python -m pip install --upgrade pip
+          pip install -r services/api/requirements.txt pytest httpx playwright aiosmtpd psycopg2-binary sqlalchemy sqlmodel
           python -m playwright install chromium
-      - name: Run A1 N33 real SMTP E2E test
+      - name: Run A1 N33 full recovery + SMTP E2E + provider uncertainty tests
         env:
           PYTHONPATH: services/api
-          R3_S4_EVIDENCE_DIR: docs/evidence/r3-s4
         run: |
-          set +e
-          cd services/api
-          R3_S4_EVIDENCE_DIR="../../docs/evidence/r3-s4" python -m pytest -v --tb=short tests/test_n33_smtp_e2e.py 2>&1 | tee /tmp/n33.log
-          rc=${PIPESTATUS[0]}
-          if [ "$rc" -ne 0 ]; then
-            grep -E "FAILED|ERROR|AssertionError|E " /tmp/n33.log | tail -n 15 | while IFS= read -r l; do echo "::error::N33: $l"; done
-          fi
-          exit "$rc"
+          pytest -v services/api/tests/test_password_recovery.py services/api/tests/test_n33_smtp_e2e.py
+      - name: Run A2 N45 backoffice typecheck + unit + sealProperties tests
+        working-directory: uis/backoffice
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test -- --watchAll=false
       - name: Run B N46 isolated PG16 schema/triggers/bulk test
         env:
-          PYTHONPATH: .:services/api
-          DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
+          PYTHONPATH: services/api
+          DATABASE_URL: postgresql://nexova:nexova@localhost:5432/nexova_telemetry
         run: |
-          set +e
-          python scripts/r3_s4/verify_n46_pg16.py 2>&1 | tee /tmp/n46.log
-          rc=${PIPESTATUS[0]}
-          if [ "$rc" -ne 0 ]; then
-            tail -n 15 /tmp/n46.log | while IFS= read -r l; do echo "::error::N46: $l"; done
-          fi
-          exit "$rc"
-      - name: Run A2 N45 real Next.js + FastAPI + Playwright HAR/PNG
+          python scripts/r3_s4/verify_n46_pg16.py
+      - name: Run A2 N45 + B N46 real Next.js + FastAPI + PG16 + Playwright HAR/PNG
         env:
-          DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
-          INVENTORY_DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
-          JWT_SECRET: ephemeral-ci-secret-n45-only
-          EMAIL_TRANSPORT: mock
-          TELEMETRY_ENDPOINT: http://127.0.0.1:8000/telemetry/events
-          INCIDENTS_CORS_ORIGINS: http://127.0.0.1:3001
+          PYTHONPATH: services/api
+          DATABASE_URL: postgresql://nexova:nexova@localhost:5432/nexova_telemetry
+          JWT_SECRET: n45-r3-s4-isolated-local-secret-key-2026
+          JWT_EXPIRE_MINUTES: "60"
+          INCIDENTS_CORS_ORIGINS: http://127.0.0.1:3001,http://localhost:3001
           NEXT_PUBLIC_API_ORIGIN: http://127.0.0.1:8000
           NEXT_PUBLIC_INVENTORY_API_URL: http://127.0.0.1:8000
           NEXT_PUBLIC_TELEMETRY_ENDPOINT: http://127.0.0.1:8000/telemetry/events
@@ -79,13 +75,13 @@ jobs:
           AUTH_DATA_DIR=/tmp/n45_data/auth SUPPLIERS_DATA_DIR=/tmp/n45_data/suppliers INCIDENTS_DATA_DIR=/tmp/n45_data/incidents \
             PYTHONPATH=services/api python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/api.log 2>&1 &
           API_PID=$!
-          (cd uis/backoffice && npm ci --no-audit --no-fund && npx next build && npx next start -H 127.0.0.1 -p 3001 >/tmp/ui.log 2>&1 &)
-          UI_STARTED=1
-          for i in $(seq 1 60); do
-            if curl -sf http://127.0.0.1:3001/login >/dev/null 2>&1 && curl -sf http://127.0.0.1:8000/openapi.json >/dev/null 2>&1; then break; fi
+          (cd uis/backoffice && npx next build && npx next start -H 127.0.0.1 -p 3001 >/tmp/ui.log 2>&1 &)
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:3001/login >/dev/null 2>&1 && curl -sf http://127.0.0.1:8000/api/openapi.json >/dev/null 2>&1; then break; fi
             sleep 1
           done
-          python scripts/r3_s4/verify_n45_playwright.py || { tail -n 20 /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
+          curl -sf http://127.0.0.1:8000/api/openapi.json >/dev/null || { tail -n 30 /tmp/api.log | while IFS= read -r l; do echo "::error::API: $l"; done; exit 1; }
+          python scripts/r3_s4/verify_n45_playwright.py || { tail -n 30 /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
           kill $API_PID || true
       - name: Commit sanitized evidence back to verify branch
         if: always() && !contains(github.event.head_commit.message, '[skip ci]')

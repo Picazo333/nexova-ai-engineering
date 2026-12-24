@@ -171,26 +171,95 @@ function userFor(eventType: string, properties: Record<string, unknown>): string
   return currentUserId();
 }
 
-function propertiesAreSafe(properties: Record<string, unknown>): boolean {
-  for (const [key, value] of Object.entries(properties)) {
-    if (FORBIDDEN_KEYS.has(key)) return false;
-    if (typeof value === "string" && EMAIL_RE.test(value)) return false;
+// Generated from docs/telemetry/event-schemas.json, Git blob 53c33ebed72a2e8007dcb4c45b8d4e914cf72ee4.
+// All 20 property schemas are closed and scalar. Unknown or nested values fail closed.
+const EVENT_PROPERTY_KEYS: Readonly<Record<string, readonly string[]>> = {
+  inbound_order_created: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","category_map_version","supplier","occurred_at"],
+  outbound_order_created: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","exit_type","category_map_version","assignee_ref","assignee_redacted","occurred_at"],
+  stock_threshold_triggered: ["office","product_id","product_category","programme_id","quantity","currency","product_sku","current_stock","previous_stock","threshold","direction","order_type","category_map_version","order_id"],
+  direct_stock_edit_rejected: ["office","product_id","product_category","programme_id","quantity","currency","product_sku","http_status","rejected_field","route_template","category_map_version"],
+  kit_cost_variance_detected: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","supplier","unit_cost_minor","historical_unit_cost_minor","variance_ratio","threshold_ratio","category_map_version","occurred_at"],
+  login_failed: ["failure_code"],
+  login_succeeded: ["expires_in_seconds"],
+  session_expired: ["surface","reason"],
+  credential_rejected: ["failure_code","surface","dropped_count"],
+  password_reset_requested: ["outcome"],
+  api_latency_recorded: ["http_method","route_template","status_code","duration_ms","dropped_count","cache_mark"],
+  page_load_recorded: ["app","path_template","duration_ms","nav_type"],
+  frontend_exception_recorded: ["app","path_template","error_name","message_sha256","dropped_count"],
+  api_response_failed: ["app","http_method","route_template","status_code","duration_ms"],
+  section_viewed: ["app","section"],
+  flow_abandoned: ["app","flow","elapsed_ms","last_field"],
+  order_validation_failed: ["failure_code","route_template","http_status","product_id","product_sku","office","quantity","exit_type"],
+  asset_created: ["product_id","product_sku","office","currency","live_category","product_category","programme_id","category_map_version"],
+  catalogue_gap_recorded: ["gap","affected_event","product_id","product_sku","live_category","office"],
+  web_vital_recorded: ["app","path_template","metric_name","value","rating"],
+};
+const EVENT_REQUIRED_KEYS: Readonly<Record<string, readonly string[]>> = {
+  inbound_order_created: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","category_map_version"],
+  outbound_order_created: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","exit_type","category_map_version"],
+  stock_threshold_triggered: ["office","product_id","product_category","programme_id","quantity","currency","product_sku","current_stock","previous_stock","threshold","direction","order_type","category_map_version"],
+  direct_stock_edit_rejected: ["office","product_id","product_category","programme_id","quantity","currency","product_sku","http_status","rejected_field","route_template","category_map_version"],
+  kit_cost_variance_detected: ["office","product_id","product_category","programme_id","quantity","currency","order_id","product_sku","supplier","unit_cost_minor","historical_unit_cost_minor","variance_ratio","threshold_ratio","category_map_version"],
+  login_failed: ["failure_code"],
+  login_succeeded: ["expires_in_seconds"],
+  session_expired: ["surface","reason"],
+  credential_rejected: ["failure_code","surface"],
+  password_reset_requested: ["outcome"],
+  api_latency_recorded: ["http_method","route_template","status_code","duration_ms"],
+  page_load_recorded: ["app","path_template","duration_ms","nav_type"],
+  frontend_exception_recorded: ["app","path_template","error_name","message_sha256"],
+  api_response_failed: ["app","http_method","route_template","status_code"],
+  section_viewed: ["app","section"],
+  flow_abandoned: ["app","flow","elapsed_ms"],
+  order_validation_failed: ["failure_code","route_template","http_status"],
+  asset_created: ["product_id","product_sku","office","currency","live_category"],
+  catalogue_gap_recorded: ["gap","affected_event","product_id","product_sku"],
+  web_vital_recorded: ["app","path_template","metric_name","value","rating"],
+};
+
+function sealProperties(eventType: string, properties: Record<string, unknown>): Record<string, unknown> | null {
+  if (!Object.prototype.hasOwnProperty.call(EVENT_PROPERTY_KEYS, eventType)) return null;
+  if (!properties || typeof properties !== "object" || Array.isArray(properties)) return null;
+  const proto = Object.getPrototypeOf(properties);
+  if (proto !== Object.prototype && proto !== null) return null;
+  if (Object.getOwnPropertySymbols(properties).length) return null;
+  const allowed = EVENT_PROPERTY_KEYS[eventType];
+  const safe: Record<string, unknown> = Object.create(null);
+  for (const [key, desc] of Object.entries(Object.getOwnPropertyDescriptors(properties))) {
+    if (!allowed.includes(key) || FORBIDDEN_KEYS.has(key.toLowerCase()) || !("value" in desc) || !desc.enumerable) return null;
+    const value: unknown = desc.value;
+    // Optional undefined is omitted just as JSON.stringify did before; required keys are checked below.
+    if (value === undefined) continue;
+    if (typeof value === "string") {
+      if (EMAIL_RE.test(value)) return null;
+    } else if (typeof value === "number") {
+      if (!Number.isFinite(value)) return null;
+    } else if (typeof value !== "boolean") {
+      // Reject every container, null, function, bigint and symbol. No nested data can reach serialization.
+      return null;
+    }
+    safe[key] = value;
   }
-  return true;
+  if (!EVENT_REQUIRED_KEYS[eventType].every(key => Object.prototype.hasOwnProperty.call(safe, key))) return null;
+  // Snapshot allowed scalars so caller mutation after track() cannot change the queued envelope.
+  return Object.freeze(safe);
 }
 
 function seal(eventType: string, properties: Record<string, unknown>): TelemetryEvent | null {
-  if (!propertiesAreSafe(properties)) return null;
+  let safeProperties: Record<string, unknown> | null;
+  try { safeProperties = sealProperties(eventType, properties); } catch { return null; }
+  if (!safeProperties) return null;
   const requestId = correlation[correlation.length - 1] ?? uuid();
   return {
     eventId: uuid(),
     timestamp: new Date().toISOString(),
     sessionId: currentSessionId(),
-    userId: userFor(eventType, properties),
+    userId: userFor(eventType, safeProperties),
     event_type: eventType,
     schemaVersion: eventType === "web_vital_recorded" ? WEB_VITAL_SCHEMA_VERSION : SCHEMA_VERSION,
     requestId,
-    properties,
+    properties: safeProperties,
   };
 }
 
