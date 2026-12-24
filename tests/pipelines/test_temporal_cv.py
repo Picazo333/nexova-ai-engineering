@@ -172,7 +172,11 @@ def test_cv_reports_mean_std_and_keeps_the_035_model(evaluation, raw_frame):
 
     prepared = fit_model(raw_frame)
     train, _test = prepared_frames(raw_frame)
-    assert list(train["month"]) == list(prepared["train"]["month"])
+    # N54 trains on the full 8-year window (2016-2023, 96 rows); temporal CV drops
+    # the 12 warmup months (2016) so every fold has a valid y(t-12) seasonal baseline.
+    assert set(train["month"]).issubset(set(prepared["train"]["month"]))
+    assert len(prepared["train"]) - len(train) == 12
+    assert train["month"].max() == prepared["train"]["month"].max()
     assert list(FEATURE_COLUMNS) == list(prepared["feature_columns"])
 
 
