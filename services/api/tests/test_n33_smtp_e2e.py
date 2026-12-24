@@ -137,7 +137,7 @@ def test_n33_password_reset_over_real_smtp_sink(monkeypatch, tmp_path: Path) -> 
 
         # Register synthetic user
         reg = client.post(
-            "/auth/register",
+            "/users",
             json={"email": "n33.sintetico@nexova.example", "password": "OldPassword123!"},
         )
         assert reg.status_code == 201, reg.text
