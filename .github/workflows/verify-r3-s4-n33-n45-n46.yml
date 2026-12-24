@@ -1,0 +1,101 @@
+name: Verify r3/s4 A1 N33 SMTP, A2 N45 UI HAR/PNG, B N46 PG16
+on:
+  push:
+    branches: ['verify/r3-s4-n33-n45-n46']
+permissions:
+  contents: write
+jobs:
+  verify-n33-n45-n46:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexova
+          POSTGRES_PASSWORD: nexova_test_password
+          POSTGRES_DB: nexova_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: verify/r3-s4-n33-n45-n46
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install backend + Playwright dependencies
+        run: |
+          python -m pip install -r services/api/requirements.txt pandas prefect playwright
+          python -m playwright install chromium
+      - name: Run A1 N33 real SMTP E2E test
+        env:
+          PYTHONPATH: services/api
+          R3_S4_EVIDENCE_DIR: docs/evidence/r3-s4
+        run: |
+          set +e
+          cd services/api
+          R3_S4_EVIDENCE_DIR="../../docs/evidence/r3-s4" python -m pytest -v --tb=short tests/test_n33_smtp_e2e.py 2>&1 | tee /tmp/n33.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|ERROR|AssertionError|E " /tmp/n33.log | tail -n 15 | while IFS= read -r l; do echo "::error::N33: $l"; done
+          fi
+          exit "$rc"
+      - name: Run B N46 isolated PG16 schema/triggers/bulk test
+        env:
+          PYTHONPATH: .:services/api
+          DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
+        run: |
+          set +e
+          python scripts/r3_s4/verify_n46_pg16.py 2>&1 | tee /tmp/n46.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            tail -n 15 /tmp/n46.log | while IFS= read -r l; do echo "::error::N46: $l"; done
+          fi
+          exit "$rc"
+      - name: Run A2 N45 real Next.js + FastAPI + Playwright HAR/PNG
+        env:
+          DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
+          INVENTORY_DATABASE_URL: postgresql+psycopg2://nexova:nexova_test_password@127.0.0.1:5432/nexova_test
+          JWT_SECRET: ephemeral-ci-secret-n45-only
+          EMAIL_TRANSPORT: mock
+          TELEMETRY_ENDPOINT: http://127.0.0.1:8000/telemetry/events
+          INCIDENTS_CORS_ORIGINS: http://127.0.0.1:3001
+          NEXT_PUBLIC_API_ORIGIN: http://127.0.0.1:8000
+          NEXT_PUBLIC_INVENTORY_API_URL: http://127.0.0.1:8000
+          NEXT_PUBLIC_TELEMETRY_ENDPOINT: http://127.0.0.1:8000/telemetry/events
+          NEXT_PUBLIC_PORTAL_URL: http://127.0.0.1:3000
+        run: |
+          set -e
+          mkdir -p /tmp/n45_data/auth /tmp/n45_data/suppliers /tmp/n45_data/incidents
+          AUTH_DATA_DIR=/tmp/n45_data/auth SUPPLIERS_DATA_DIR=/tmp/n45_data/suppliers INCIDENTS_DATA_DIR=/tmp/n45_data/incidents \
+            PYTHONPATH=services/api python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >/tmp/api.log 2>&1 &
+          API_PID=$!
+          (cd uis/backoffice && npm ci --no-audit --no-fund && npx next build && npx next start -H 127.0.0.1 -p 3001 >/tmp/ui.log 2>&1 &)
+          UI_STARTED=1
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3001/login >/dev/null 2>&1 && curl -sf http://127.0.0.1:8000/openapi.json >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python scripts/r3_s4/verify_n45_playwright.py || { tail -n 20 /tmp/ui.log /tmp/api.log | while IFS= read -r l; do echo "::error::N45: $l"; done; exit 1; }
+          kill $API_PID || true
+      - name: Commit sanitized evidence back to verify branch
+        if: always() && !contains(github.event.head_commit.message, '[skip ci]')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d docs/evidence/r3-s4 ]; then
+            git add docs/evidence/r3-s4
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(r3-s4): store sanitized N33/N45/N46 evidence [skip ci]"
+              git push origin HEAD:refs/heads/verify/r3-s4-n33-n45-n46
+            fi
+          fi

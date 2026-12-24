@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import logging
 import os
+import smtplib
+from email.message import EmailMessage as StdEmailMessage
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -60,6 +62,8 @@ def transport_name() -> str:
         return "sendgrid"
     if raw == "mock":
         return "mock"
+    if raw == "smtp":
+        return "smtp"
     raise MailerNotConfigured("EMAIL_TRANSPORT")
 
 
@@ -78,6 +82,8 @@ def mailer_ready() -> bool:
         return False
     if mode == "mock":
         return True
+    if mode == "smtp":
+        return bool(os.environ.get("SMTP_HOST", "").strip())
     if mode == "resend":
         return bool(_key("RESEND_API_KEY"))
     return bool(_key("SENDGRID_API_KEY"))
@@ -226,10 +232,28 @@ def _sendgrid_send(message: EmailMessage) -> None:
         raise MailerDeliveryError(response.status_code)
 
 
+
+def _smtp_send(message: EmailMessage) -> None:
+    host = os.environ.get("SMTP_HOST", "").strip()
+    if not host:
+        raise MailerNotConfigured("SMTP_HOST")
+    port = int(os.environ.get("SMTP_PORT", "1025").strip() or "1025")
+    msg = StdEmailMessage()
+    msg["From"] = from_header()
+    msg["To"] = message.to
+    msg["Subject"] = message.subject
+    msg.set_content(message.text)
+    msg.add_alternative(message.html, subtype="html")
+    with smtplib.SMTP(host, port, timeout=10.0) as smtp:
+        smtp.send_message(msg)
+
 def deliver(message: EmailMessage) -> None:
     mode = transport_name()
     if mode == "mock":
         _mock_send(message)
+        return
+    if mode == "smtp":
+        _smtp_send(message)
         return
     if mode == "resend":
         _resend_send(message)
