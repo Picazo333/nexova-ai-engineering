@@ -20,4 +20,6 @@ jobs:
       - name: Run N47 report & TTL tests
         env:
           PYTHONPATH: services/api
-        run: python -m pytest -v services/api/tests/test_telemetry_report.py services/api/tests/test_telemetry_report_ttl.py
+        run: |
+          cd services/api
+          python -m pytest -v tests/test_telemetry_report.py tests/test_telemetry_report_ttl.py
