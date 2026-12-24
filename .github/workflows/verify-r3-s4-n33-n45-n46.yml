@@ -39,7 +39,7 @@ jobs:
       - name: Install backend + Playwright dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r services/api/requirements.txt pytest httpx playwright aiosmtpd psycopg2-binary sqlalchemy sqlmodel pandas jsonschema rfc3339-validator
+          pip install -r services/api/requirements.txt pytest httpx playwright aiosmtpd psycopg2-binary sqlalchemy sqlmodel pandas jsonschema rfc3339-validator prefect scikit-learn
           python -m playwright install chromium
       - name: Run A1 N33 full recovery + SMTP E2E + provider uncertainty tests
         run: |
