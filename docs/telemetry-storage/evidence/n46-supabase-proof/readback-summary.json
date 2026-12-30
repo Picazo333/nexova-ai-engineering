@@ -1,0 +1,174 @@
+{
+  "source": "Prior authorized Stage B, isolated ASGI router / real Supabase database; no direct live browser-to-Supabase claim",
+  "source_sha256": {
+    "receipt": "aadc48536c5eb5534dd47a67a3c1c4693a68a48befd20f66417bb3a98603c23e",
+    "targeted_readback": "14f20c80e362931ca33105dae4fb737d875afd19f824dd7dc92e130bf9046de9"
+  },
+  "total_rows": 5,
+  "rows": [
+    {
+      "timestamp": "2026-12-24T19:44:42.489+00:00",
+      "service": "backoffice",
+      "event_type": "outbound_order_created",
+      "level": "info",
+      "tag_keys": [
+        "category_map_version",
+        "currency",
+        "eventId",
+        "exit_type",
+        "occurred_at",
+        "office",
+        "order_id",
+        "product_category",
+        "product_id",
+        "product_sku",
+        "programme_id",
+        "quantity",
+        "requestId",
+        "schemaVersion",
+        "sessionId",
+        "userId"
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T19:44:19.822+00:00",
+      "service": "backoffice",
+      "event_type": "login_failed",
+      "level": "warn",
+      "tag_keys": [
+        "eventId",
+        "failure_code",
+        "requestId",
+        "schemaVersion",
+        "sessionId",
+        "userId"
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T19:44:19.447+00:00",
+      "service": "backoffice",
+      "event_type": "page_load_recorded",
+      "level": "info",
+      "tag_keys": [
+        "app",
+        "duration_ms",
+        "eventId",
+        "nav_type",
+        "path_template",
+        "requestId",
+        "schemaVersion",
+        "sessionId",
+        "userId"
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T19:44:19.449+00:00",
+      "service": "backoffice",
+      "event_type": "section_viewed",
+      "level": "info",
+      "tag_keys": [
+        "app",
+        "eventId",
+        "requestId",
+        "schemaVersion",
+        "section",
+        "sessionId",
+        "userId"
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T19:44:31.871+00:00",
+      "service": "backoffice",
+      "event_type": "inbound_order_created",
+      "level": "info",
+      "tag_keys": [
+        "category_map_version",
+        "currency",
+        "eventId",
+        "occurred_at",
+        "office",
+        "order_id",
+        "product_category",
+        "product_id",
+        "product_sku",
+        "programme_id",
+        "quantity",
+        "requestId",
+        "schemaVersion",
+        "sessionId",
+        "supplier",
+        "userId"
+      ]
+    }
+  ],
+  "exact_field_matches": [
+    {
+      "type": "outbound_order_created",
+      "match": {
+        "timestamp": true,
+        "service": true,
+        "event_type": true,
+        "level": true,
+        "value": true,
+        "message": true,
+        "tags": true
+      }
+    },
+    {
+      "type": "login_failed",
+      "match": {
+        "timestamp": true,
+        "service": true,
+        "event_type": true,
+        "level": true,
+        "value": true,
+        "message": true,
+        "tags": true
+      }
+    },
+    {
+      "type": "page_load_recorded",
+      "match": {
+        "timestamp": true,
+        "service": true,
+        "event_type": true,
+        "level": true,
+        "value": true,
+        "message": true,
+        "tags": true
+      }
+    },
+    {
+      "type": "section_viewed",
+      "match": {
+        "timestamp": true,
+        "service": true,
+        "event_type": true,
+        "level": true,
+        "value": true,
+        "message": true,
+        "tags": true
+      }
+    },
+    {
+      "type": "inbound_order_created",
+      "match": {
+        "timestamp": true,
+        "service": true,
+        "event_type": true,
+        "level": true,
+        "value": true,
+        "message": true,
+        "tags": true
+      }
+    }
+  ],
+  "catalog": {
+    "columns": 8,
+    "indexes_including_primary_key": 4,
+    "mutation_triggers": 3,
+    "matched_preflight": true
+  },
+  "privacy_projection": "Synthetic historical test; omit original tag values, internal IDs, project ref, message and other values. Original screenshot includes partial synthetic row IDs.",
+  "no_new_database_write": true
+}
