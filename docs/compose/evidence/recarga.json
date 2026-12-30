@@ -1,0 +1,29 @@
+{
+  "sha": "eeaa4c5425c054844bc30f473a46df922ee51679",
+  "checks": [
+    {
+      "port": 3000,
+      "path": "uis/portal/app/layout.tsx",
+      "before_sha256": "70b599824505b82c5627a1c4a95dbede0a7e5354a05b3a871ec02dc7dbcc12b8",
+      "marker_observed": true,
+      "marker_removed": true,
+      "same_containers": true
+    },
+    {
+      "port": 3001,
+      "path": "uis/backoffice/app/layout.tsx",
+      "before_sha256": "8194dcf1d35ac9ba55cda45c3a50875f2b5447519f4bbc49f99890fb3e587d87",
+      "marker_observed": true,
+      "marker_removed": true,
+      "same_containers": true
+    },
+    {
+      "port": 8000,
+      "path": "services/api/app/main.py",
+      "before_sha256": "a85566d0e4aa9a7700d314e41a66db2741cd40e0cc28f11c1472f24c85c7ef23",
+      "marker_observed": true,
+      "marker_removed": true,
+      "same_containers": true
+    }
+  ]
+}

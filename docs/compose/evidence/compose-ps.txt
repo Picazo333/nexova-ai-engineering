@@ -1,0 +1,4 @@
+SERVICE    STATE     <no value>   PORTS
+qdrant     running                127.0.0.1:6333-6334->6333-6334/tcp
+services   running   healthy      0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+uis        running   healthy      0.0.0.0:3000-3001->3000-3001/tcp, [::]:3000-3001->3000-3001/tcp
