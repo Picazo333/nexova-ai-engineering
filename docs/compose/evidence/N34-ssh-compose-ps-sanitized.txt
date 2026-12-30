@@ -1,0 +1,11 @@
+N34 — SSH academic deployment evidence (sanitized)
+Observed on authorized isolated academic server; independent SSH readback at 2026-12-30T06:16:16Z.
+Command: docker compose ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}\t{{.Ports}}'
+
+SERVICE    STATE     <no value>   PORTS
+qdrant     running                6333-6334/tcp
+services   running   healthy      8000/tcp
+uis        running   healthy      3000-3001/tcp
+
+Note: exposed container ports shown by Docker are internal only. Actual host bindings = 0; all three services running. API and UI health checks passed. Qdrant readiness HTTP 200. Internal network and persistent restart policy independently verified.
+No host, IP, user, container IDs, paths, credentials or private controller details are included.
