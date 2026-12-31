@@ -1,0 +1,29 @@
+name: Rubric N47 TTL & report tests
+on:
+  push:
+    branches: ['fix/telemetry-report-subseconds']
+permissions:
+  contents: read
+jobs:
+  n47-ttl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install report dependencies
+        run: python -m pip install -r services/api/requirements.txt pandas prefect
+      - name: Run N47 report & TTL tests
+        run: |
+          set +e
+          cd services/api
+          PYTHONPATH=. python -m pytest -v --tb=short tests/test_telemetry_report.py tests/test_telemetry_report_ttl.py 2>&1 | tee /tmp/pytest.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|ERROR|ModuleNotFoundError|ImportError|AssertionError|E " /tmp/pytest.log | tail -n 15 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$rc"

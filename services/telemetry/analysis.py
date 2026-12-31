@@ -11,7 +11,8 @@ from datetime import date, datetime
 from typing import Any
 
 import pandas as pd
-from sqlalchemy import bindparam, text
+from sqlalchemy import bindparam, create_engine, text
+from sqlalchemy.pool import NullPool
 
 CATALOGUE_EVENT_TYPES = (
     "inbound_order_created",
@@ -59,23 +60,27 @@ def load_events(
     selected = tuple(columns)
     if not selected or not set(selected).issubset(_ALLOWED_COLUMNS):
         raise ValueError("columnas")
-    from app.inventory.database import InventoryDatabaseError, get_engine
-    from app.telemetry.store import ensure_telemetry_table
+    # Reporting must never bootstrap inventory/telemetry or create a schema.
+    # Resolve the configured PostgreSQL target, not its writing lifecycle.
+    from app.inventory.database import (
+        database_url, inventory_schema, normalize_database_url,
+    )
 
     try:
-        engine = get_engine()
-        ensure_telemetry_table(engine)
-    except InventoryDatabaseError as exc:
+        schema = inventory_schema()  # validates the identifier before interpolation
+        engine = create_engine(normalize_database_url(database_url()), poolclass=NullPool)
+    except Exception as exc:
         raise TelemetryReportError("database") from exc
     statement = text(
         "SELECT "
         + ", ".join(selected)
-        + " FROM telemetry_events"
+        + f' FROM "{schema}".telemetry_events'
         + " WHERE timestamp >= :start_date AND timestamp < :end_date"
         + " AND event_type IN :event_types"
     ).bindparams(bindparam("event_types", expanding=True))
     try:
         with engine.connect() as connection:
+            connection.execute(text("SET TRANSACTION READ ONLY"))
             rows = connection.execute(
                 statement,
                 {
@@ -88,6 +93,8 @@ def load_events(
         raise
     except Exception as exc:
         raise TelemetryReportError(type(exc).__name__) from exc
+    finally:
+        engine.dispose()
     payload = list(map(dict, rows))
     return pd.DataFrame(payload, columns=list(selected))
 
